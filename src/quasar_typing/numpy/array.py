@@ -15,6 +15,12 @@ class Array(np.ndarray):
     @classmethod
     def validate(cls, value: Any, source_type: Any = None) -> np.ndarray:
 
+        if hasattr(value, "unit"):
+            raise PydanticCustomError(
+                "validation_error",
+                "Value appears to be an Astropy quantity: has `unit` attribute."
+            )
+
         try:
             value = np.asarray(value)
         except ValueError:
