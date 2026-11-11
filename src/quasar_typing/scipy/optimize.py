@@ -1,10 +1,9 @@
 __all__ = ["OptimizeResultType"]
+
 import math
 from typing import Literal, Self
 
 from pydantic import validate_call
-from pydantic_core import PydanticCustomError
-from pydantic_core.core_schema import no_info_plain_validator_function
 from scipy.optimize import OptimizeResult
 
 from quasar_typing.numpy import FloatMatrix, FloatVector
@@ -62,6 +61,8 @@ class OptimizeResultType(OptimizeResult):
 
     @classmethod
     def _validate(cls, value: object) -> Self:
+        from pydantic_core import PydanticCustomError
+
         if isinstance(value, cls):
             return value
 
@@ -90,6 +91,7 @@ class OptimizeResultType(OptimizeResult):
 
     @classmethod
     def __get_pydantic_core_schema__(cls, source_type, handler):
+        from pydantic_core.core_schema import no_info_plain_validator_function
         return no_info_plain_validator_function(cls._validate)
 
     @property
@@ -112,3 +114,25 @@ class OptimizeResultType(OptimizeResult):
     @property
     def n_ub(self) -> int:
         return int((self.active_mask == 1).sum())
+
+    def with_selection(self, sel: slice) -> Self:
+        return self.__class__(
+            self.x[sel],
+            self.cost,
+            self.fun[sel],
+            jac=None \
+                if self.jac is None \
+                else self.jac[sel,sel],
+            grad=None \
+                if self.grad is None \
+                else self.grad[sel],
+            optimality=self.optimality,
+            active_mask=None \
+                if self.active_mask is None \
+                else self.active_mask[sel],
+            nfev=self.nfev,
+            njev=self.njev,
+            status=self.status,
+            message=self.message,
+            success=self.success,
+        )
