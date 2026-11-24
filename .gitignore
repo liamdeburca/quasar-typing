@@ -8,3 +8,4 @@ src/quasar_typing.egg-info
 build
 dist
 build.sh
+**/*.ipynb

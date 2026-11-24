@@ -1,31 +1,25 @@
 __all__ = ["SkyCoordType"]
 
-from astropy.coordinates.sky_coordinate import SkyCoord
-from pydantic_core import PydanticCustomError
-from pydantic_core.core_schema import no_info_plain_validator_function
+from typing import TYPE_CHECKING, Annotated, Any
 
-from quasar_typing.utils import isinstance_func
+if TYPE_CHECKING:
+    from astropy.coordinates.sky_coordinate import SkyCoord
+    class SkyCoordType(SkyCoord): ...
+else:
+    from quasar_typing.utils import (
+        isinstance_validator_lazy,
+        simple_dict_coersion_validator_lazy,
+        simple_tuple_coersion_validator_lazy,
+    )
 
+    _module_and_name = (
+        "astropy.coordinates.sky_coordinate",
+        "SkyCoord"
+    )
 
-class SkyCoordType(SkyCoord):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        def _validate(v: object):
-            if isinstance(v, tuple):
-                try:
-                    return SkyCoord(*v)
-                except Exception as exc:
-                    raise PydanticCustomError(
-                        "validation_error",
-                        f"Could not create SkyCoord from tuple: {exc}",
-                    ) from exc
-            if isinstance(v, dict):
-                try:
-                    return SkyCoord(**v)
-                except Exception as exc:
-                    raise PydanticCustomError(
-                        "validation_error",
-                        f"Could not create SkyCoord from dict: {exc}",
-                    ) from exc
-            return isinstance_func(SkyCoord)(v)
-        return no_info_plain_validator_function(_validate)
+    type SkyCoordType = Annotated[
+        Any,
+        simple_tuple_coersion_validator_lazy(*_module_and_name),
+        simple_dict_coersion_validator_lazy(*_module_and_name),
+        isinstance_validator_lazy(*_module_and_name)
+    ]

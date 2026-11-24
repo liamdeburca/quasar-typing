@@ -3,44 +3,33 @@ __all__ = [
     "RVContinuousFrozen",
     "RVHistogram",
 ]
+from typing import TYPE_CHECKING, Annotated, Any
 
-from pydantic_core import PydanticCustomError
-from pydantic_core.core_schema import no_info_plain_validator_function
-from scipy.stats import rv_continuous, rv_histogram
-from scipy.stats._distn_infrastructure import rv_continuous_frozen
-
-from quasar_typing.utils import isinstance_func
-
-### scipy.stats
-
-class RVHistogram(rv_histogram):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        def _validate(value: object):
-            if isinstance(value, rv_histogram):
-                return value
-
-            try:
-                value = rv_histogram(value)
-            except Exception as exc:
-                raise PydanticCustomError(
-                    "validation_error",
-                    f"Failed to coerce value of type {type(value).__name__} "
-                    f"to scipy.stats.rv_histogram"
-                ) from exc
-            return value
-        return no_info_plain_validator_function(_validate)
-
-class RVContinuous(rv_continuous):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(rv_continuous)
-        )
-
-class RVContinuousFrozen(rv_continuous_frozen):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(rv_continuous_frozen)
-        )
+if TYPE_CHECKING:
+    from scipy.stats import rv_continuous, rv_histogram
+    from scipy.stats._distn_infrastructure import rv_continuous_frozen
+    
+    class RVContinuous(rv_continuous): ...
+    class RVContinuousFrozen(rv_continuous_frozen): ...
+    class RVHistogram(rv_histogram): ...
+else:
+    from quasar_typing.utils import (
+        isinstance_validator_lazy,
+        simple_coersion_validator_lazy,
+    )
+    type RVHistogram = Annotated[
+        Any,
+        simple_coersion_validator_lazy("scipy.stats", "rv_histogram"),
+        isinstance_validator_lazy("scipy.stats", "rv_histogram"),
+    ]
+    type RVContinuous = Annotated[
+        Any,
+        isinstance_validator_lazy("scipy.stats", "rv_continuous"),
+    ]
+    type RVContinuousFrozen = Annotated[
+        Any,
+        isinstance_validator_lazy(
+            "scipy.stats._distn_infrastructure", 
+            "rv_continuous_frozen"
+        ),
+    ]

@@ -1,6 +1,9 @@
-from typing import Annotated
+__all__ = [
+    "AstropyBounds",
+    "CoordBounds",
+]
 
-from pydantic_core import PydanticCustomError
+from typing import Annotated
 
 from quasar_typing.utils import after_validator_decorator
 
@@ -9,6 +12,7 @@ from quasar_typing.utils import after_validator_decorator
 def is_increasing(
     v: tuple[float | None, float | None],
 ) -> tuple[float | None, float | None]:
+    from pydantic_core import PydanticCustomError
     if None in v:
         return v
 
@@ -24,6 +28,7 @@ def is_increasing(
 def is_not_only_none(
     v: tuple[float | None, float | None],
 ) -> tuple[float | None, float | None]:
+    from pydantic_core import PydanticCustomError
     if all(x is None for x in v):
         raise PydanticCustomError(
             "validation_error",

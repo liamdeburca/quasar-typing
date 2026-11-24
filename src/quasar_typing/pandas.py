@@ -1,21 +1,28 @@
-from importlib import import_module
+__all__ = [
+    "DataFrameType",
+    "StrictDataFrameType",
+]
 
-import_module("pandas")
+from typing import TYPE_CHECKING, Annotated, Any
 
-from typing import Annotated
+from quasar_typing.utils import (
+    check_module,
+    isinstance_validator_lazy,
+    simple_coersion_validator_lazy,
+)
 
-from pandas import DataFrame
-from pydantic import BeforeValidator
-from pydantic_core.core_schema import no_info_plain_validator_function
+check_module("pandas", "quasar_typing.pandas")
 
-from quasar_typing.utils import isinstance_func
+if TYPE_CHECKING:
+    from pandas import DataFrame
+    class StrictDataFrameType(DataFrame): ...
+else:
+    type StrictDataFrameType = Annotated[
+        Any,
+        isinstance_validator_lazy("pandas", "DataFrame")
+    ]
 
-
-class StrictDataFrameType(DataFrame):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(DataFrame)
-        )
-
-type DataFrameType = Annotated[StrictDataFrameType, BeforeValidator(DataFrame)]
+type DataFrameType = Annotated[
+    StrictDataFrameType, 
+    simple_coersion_validator_lazy("pandas", "DataFrame"),
+]

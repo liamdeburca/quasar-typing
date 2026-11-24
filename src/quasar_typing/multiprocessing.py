@@ -1,13 +1,15 @@
-from multiprocessing.pool import Pool
+__all__ = [
+    "PoolType",
+]
 
-from pydantic_core.core_schema import no_info_plain_validator_function
+from typing import TYPE_CHECKING, Annotated, Any
 
-from quasar_typing.utils import isinstance_func
-
-
-class PoolType(Pool):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(Pool)
-        )
+if TYPE_CHECKING:
+    from multiprocessing.pool import Pool
+    class PoolType(Pool): ...
+else:
+    from quasar_typing.utils import isinstance_validator_lazy
+    type PoolType = Annotated[
+        Any,
+        isinstance_validator_lazy("multiprocessing.pool", "Pool")
+    ]

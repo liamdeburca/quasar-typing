@@ -1,17 +1,9 @@
 """Test that Array type metadata is properly available during validation."""
 
-from typing import get_args
 import numpy as np
 from pydantic import TypeAdapter
-from quasar_typing.numpy import FloatArray, FloatVector, IntArray, BoolArray
 
-
-def test_get_args_on_type_aliases():
-    """Test what get_args returns for type aliases."""
-    print(f"\nFloatArray: {FloatArray}")
-    print(f"get_args(FloatArray): {get_args(FloatArray)}")
-    print(f"FloatArray.__value__: {FloatArray.__value__}")
-    print(f"get_args(FloatArray.__value__): {get_args(FloatArray.__value__)}")
+from quasar_typing.numpy import BoolArray, FloatArray, FloatVector, IntArray
 
 
 def test_float_array_validation_with_int():

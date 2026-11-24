@@ -1,51 +1,67 @@
 """Type aliases for numpy arrays and related types."""
 
-from typing import Annotated
-
-from numpy import bool_, float64, int64
-
-from quasar_typing.astropy.units import QuantityType
+from typing import Annotated, ClassVar, Literal
 
 from . import validators
 from .array import (
-    BoolArray,
+    BooleanArray,
     FloatingArray,
     IntegerArray,
 )
 
-# Float Arrays
+# Float Arrays - _subdtype_of is "floating"
 
-type FloatArray = FloatingArray[tuple, float64]
-type FloatVector = FloatingArray[tuple[int], float64]
-type FloatMatrix = FloatingArray[tuple[int, int], float64]
-type FloatCube = FloatingArray[tuple[int, int, int], float64]
+class FloatArray(FloatingArray):
+    _shape: ClassVar[type[tuple[int, ...]]] = tuple[int, ...]
+    _dtype: ClassVar[Literal["f8"] | type] = "f8"
 
-type CoordsTuple = Annotated[
-    tuple[
-        FloatVector | QuantityType, 
-        FloatVector | QuantityType, 
-        FloatVector | QuantityType,
-    ],
-    validators.all_same_shape,
-]
+class FloatVector(FloatingArray):
+    _shape: ClassVar[type[tuple[int]]] = tuple[int]
+    _dtype: ClassVar[Literal["f8"] | type] = "f8"
 
-type SpectrumCoordsTuple = Annotated[
-    tuple[FloatVector, FloatVector, FloatVector],
-    validators.all_same_shape,
-]
+class FloatMatrix(FloatingArray):
+    _shape: ClassVar[type[tuple[int, int]]] = tuple[int, int]
+    _dtype: ClassVar[Literal["f8"] | type] = "f8"
 
-# Int Arrays
+class FloatCube(FloatingArray):
+    _shape: ClassVar[type[tuple[int, int, int]]] = tuple[int, int, int]
+    _dtype: ClassVar[Literal["f8"] | type] = "f8"
 
-type IntArray = IntegerArray[tuple, int64]
-type IntVector = IntegerArray[tuple[int], int64]
-type IntMatrix = IntegerArray[tuple[int, int], int64]
-type IntCube = IntegerArray[tuple[int, int, int], int64]
+# Int Arrays - _subdtype_of is "integer"
 
-# Bool Arrays
+class IntArray(IntegerArray):
+    _shape: ClassVar[type[tuple[int, ...]]] = tuple[int, ...]
+    _dtype: ClassVar[Literal["i8"] | type] = "i8"
 
-type BoolVector = BoolArray[tuple[int], bool_]
-type BoolMatrix = BoolArray[tuple[int, int], bool_]
-type BoolCube = BoolArray[tuple[int, int, int], bool_]
+class IntVector(IntegerArray):
+    _shape: ClassVar[type[tuple[int]]] = tuple[int]
+    _dtype: ClassVar[Literal["i8"] | type] = "i8"
+
+class IntMatrix(IntegerArray):
+    _shape: ClassVar[type[tuple[int, int]]] = tuple[int, int]
+    _dtype: ClassVar[Literal["i8"] | type] = "i8"
+
+class IntCube(IntegerArray):
+    _shape: ClassVar[type[tuple[int, int, int]]] = tuple[int, int, int]
+    _dtype: ClassVar[Literal["i8"] | type] = "i8"
+
+# Bool Arrays - _subdtype_of is "bool_"
+
+class BoolArray(BooleanArray):
+    _shape: ClassVar[type[tuple[int, ...]]] = tuple[int, ...]
+    _dtype: ClassVar[Literal["?"] | type] = "?"
+
+class BoolVector(BooleanArray):
+    _shape: ClassVar[type[tuple[int]]] = tuple[int]
+    _dtype: ClassVar[Literal["?"] | type] = "?"
+
+class BoolMatrix(BooleanArray):
+    _shape: ClassVar[type[tuple[int, int]]] = tuple[int, int]
+    _dtype: ClassVar[Literal["?"] | type] = "?"
+
+class BoolCube(BooleanArray):
+    _shape: ClassVar[type[tuple[int, int, int]]] = tuple[int, int, int]
+    _dtype: ClassVar[Literal["?"] | type] = "?"
 
 # Fittable Float Arrays
 
@@ -68,11 +84,6 @@ type FittableFloatCube = Annotated[
     FloatCube,
     validators.has_elements,
     validators.only_finites,
-]
-
-type FittableCoordsTuple = Annotated[
-    tuple[FittableFloatArray, FittableFloatArray, FittableFloatArray],
-    validators.all_same_shape,
 ]
 
 # Sorted Arrays

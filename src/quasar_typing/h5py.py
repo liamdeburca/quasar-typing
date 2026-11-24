@@ -1,40 +1,39 @@
-from importlib import import_module
+__all__ = [
+    "AttributeManagerType",
+    "DatasetType",
+    "FileType",
+    "GroupType",
+]
 
-import_module("h5py")
+from typing import TYPE_CHECKING, Annotated, Any
 
-from h5py import AttributeManager, Dataset, File, Group
-from pydantic_core.core_schema import no_info_plain_validator_function
+from quasar_typing.utils import (
+    check_module,
+    isinstance_validator_lazy,
+)
 
-from quasar_typing.utils import isinstance_func
+check_module("h5py", "quasar_typing.h5py")
 
-
-class AttributeManagerType(AttributeManager):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(AttributeManager)
-        )
-
-
-class DatasetType(Dataset):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(Dataset)
-        )
-
-
-class GroupType(Group):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(Group)
-        )
-
-
-class FileType(File):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(File)
-        )
+if TYPE_CHECKING:
+    from h5py import AttributeManager, Dataset, File, Group
+    class AttributeManagerType(AttributeManager): ...
+    class DatasetType(Dataset): ...
+    class GroupType(Group): ...
+    class FileType(File): ...
+else:
+    type AttributeManagerType = Annotated[
+        Any,
+        isinstance_validator_lazy("h5py", "AttributeManager"),
+    ]
+    type DatasetType = Annotated[
+        Any,
+        isinstance_validator_lazy("h5py", "Dataset"),
+    ]
+    type GroupType = Annotated[
+        Any,
+        isinstance_validator_lazy("h5py", "Group"),
+    ]
+    type FileType = Annotated[
+        Any,
+        isinstance_validator_lazy("h5py", "File"),
+    ]

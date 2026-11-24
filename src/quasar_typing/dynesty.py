@@ -2,28 +2,26 @@ __all__ = [
     "DynamicNestedSamplerType",
     "SamplerType",
 ]
+from typing import TYPE_CHECKING, Annotated, Any
 
-from importlib import import_module
+from quasar_typing.utils import (
+    check_module,
+    isinstance_validator_lazy,
+)
 
-import_module("dynesty")
+check_module("dynesty", "quasar_typing.dynesty")
 
-import dynesty
-from pydantic_core.core_schema import no_info_plain_validator_function
-
-from quasar_typing.utils import isinstance_func
-
-
-class SamplerType(dynesty.sampler.Sampler):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(dynesty.sampler.Sampler)
-        )
-
-
-class DynamicNestedSamplerType(dynesty.DynamicNestedSampler):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(dynesty.DynamicNestedSampler)
-        )
+if TYPE_CHECKING:
+    from dynesty import DynamicNestedSampler
+    from dynesty.sampler import Sampler
+    class SamplerType(Sampler): ...
+    class DynamicNestedSamplerType(DynamicNestedSampler): ...
+else:
+    type SamplerType = Annotated[
+        Any,
+        isinstance_validator_lazy("dynesty.sampler", "Sampler"),
+    ]
+    type DynamicNestedSamplerType = Annotated[
+        Any,
+        isinstance_validator_lazy("dynesty", "DynamicNestedSampler"),
+    ]

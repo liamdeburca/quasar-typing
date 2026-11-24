@@ -1,10 +1,11 @@
 import sys
-from importlib import import_module
 from typing import TYPE_CHECKING
 
 from lazy_imports import LazyImporter
 
-import_module("astropy")
+from quasar_typing.utils import check_module
+
+check_module("astropy", "quasar_typing.astropy.cosmology")
 
 _import_structure: dict[str, list[str]] = {
     "cosmology_name": ["CosmologyName", "StrictCosmologyName"],

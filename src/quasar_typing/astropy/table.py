@@ -5,41 +5,32 @@ __all__ = [
     "TableType",
 ]
 
-from astropy.table.column import Column
-from astropy.table.row import Row
-from astropy.table.table import QTable, Table
-from pydantic_core.core_schema import no_info_plain_validator_function
+from typing import TYPE_CHECKING, Annotated, Any
 
-from quasar_typing.utils import isinstance_func
+if TYPE_CHECKING:
+    from astropy.table.column import Column
+    from astropy.table.row import Row
+    from astropy.table.table import QTable, Table
 
-
-class TableType(Table):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(Table)
-        )
-
-
-class QTableType(QTable):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(QTable)
-        )
-
-
-class RowType(Row):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(Row)
-        )
-
-
-class ColumnType(Column):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(Column)
-        )
+    class TableType(Table): ...
+    class QTableType(QTable): ...
+    class RowType(Row): ...
+    class ColumnType(Column): ...
+else:
+    from quasar_typing.utils import isinstance_validator_lazy
+    type TableType = Annotated[
+        Any,
+        isinstance_validator_lazy("astropy.table.table", "Table"),
+    ]
+    type QTableType = Annotated[
+        Any,
+        isinstance_validator_lazy("astropy.table.table", "QTable"),
+    ]
+    type RowType = Annotated[
+        Any,
+        isinstance_validator_lazy("astropy.table.row", "Row"),
+    ]
+    type ColumnType = Annotated[
+        Any,
+        isinstance_validator_lazy("astropy.table.column", "Column"),
+    ]

@@ -5,43 +5,38 @@ __all__ = [
     "MoveType"
 ]
 
-from importlib import import_module
+from typing import TYPE_CHECKING, Annotated, Any
 
-import_module("emcee")
+from quasar_typing.utils import (
+    check_module,
+    isinstance_validator_lazy,
+)
 
-from typing import Annotated
+check_module("emcee", "quasar_typing.emcee")
 
-from emcee.backends.backend import Backend
-from emcee.backends.hdf import HDFBackend
-from emcee.ensemble import EnsembleSampler
-from emcee.moves.move import Move
-from pydantic_core.core_schema import no_info_plain_validator_function
-
-from quasar_typing.utils import isinstance_func, isinstance_validator
-
-
-class MoveType(Move):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(Move)
-        )
-
-
-class EnsembleSamplerType(EnsembleSampler):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(EnsembleSampler)
-        )
-
-
-class BackendType(Backend):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(Backend)
-        )
+if TYPE_CHECKING:
+    from emcee.backends.backend import Backend
+    from emcee.ensemble import EnsembleSampler
+    from emcee.moves.move import Move
+    class BackendType(Backend): ...
+    class EnsembleSamplerType(EnsembleSampler): ...
+    class MoveType(Move): ...
+else:
+    type BackendType = Annotated[
+        Any,
+        isinstance_validator_lazy("emcee.backends.backend", "Backend"),
+    ]
+    type EnsembleSamplerType = Annotated[
+        Any,
+        isinstance_validator_lazy("emcee.ensemble", "EnsembleSampler"),
+    ]
+    type MoveType = Annotated[
+        Any,
+        isinstance_validator_lazy("emcee.moves.move", "Move"),
+    ]
 
 
-type HDFBackendType = Annotated[BackendType, isinstance_validator(HDFBackend)]
+type HDFBackendType = Annotated[
+    BackendType, 
+    isinstance_validator_lazy("emcee.backends.hdf", "HDFBackend"),
+]

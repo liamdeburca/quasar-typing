@@ -1,10 +1,11 @@
 import sys
-from importlib import import_module
 from typing import TYPE_CHECKING
 
 from lazy_imports import LazyImporter
 
-import_module("scipy")
+from quasar_typing.utils import check_module
+
+check_module("scipy", "quasar_typing.scipy")
 
 _import_structure: dict[str, list[str]] = {
     "optimize": [

@@ -1,15 +1,16 @@
 import sys
-from importlib import import_module
 from typing import TYPE_CHECKING
 
 from lazy_imports import LazyImporter
 
-import_module("numpy")
+from quasar_typing.utils import check_module
+
+check_module("numpy", "quasar_typing.numpy")
 
 _import_structure: dict[str, list[str]] = {
     "array": [
         "Array",
-        "BoolArray",
+        "BooleanArray",
         "FloatingArray",
         "IntegerArray",
         "StrArray",
@@ -19,13 +20,13 @@ _import_structure: dict[str, list[str]] = {
         "FloatVector",
         "FloatMatrix",
         "FloatCube",
-        "CoordsTuple",
         
         "IntArray",
         "IntVector",
         "IntMatrix",
         "IntCube",
-        
+
+        "BoolArray",
         "BoolVector",
         "BoolMatrix",
         "BoolCube",
@@ -35,11 +36,14 @@ _import_structure: dict[str, list[str]] = {
         "FittableFloatVector",
         "FittableFloatMatrix",
         "FittableFloatCube",
-        "FittableCoordsTuple",
-        "SpectrumCoordsTuple",
 
         "SortedFloatVector",
         "SortedIntVector",
+    ],
+    "coords_tuple": [
+        "CoordsTuple",
+        "FittableCoordsTuple",
+        "SpectrumCoordsTuple",
     ],
     "random": [
         "RandomStateType",
@@ -50,17 +54,16 @@ _import_structure: dict[str, list[str]] = {
 if TYPE_CHECKING:
     from .array import (  # noqa: F401
         Array,
-        BoolArray,
-        FloatArray,
+        BooleanArray,
+        FloatingArray,
         IntegerArray,
         StrArray,
     )
     from .array_types import (  # noqa: F401
+        BoolArray,
         BoolCube,
         BoolMatrix,
         BoolVector,
-        CoordsTuple,
-        FittableCoordsTuple,
         FittableFloatArray,
         FittableFloatCube,
         FittableFloatMatrix,
@@ -74,6 +77,10 @@ if TYPE_CHECKING:
         IntVector,
         SortedFloatVector,
         SortedIntVector,
+    )
+    from .coords_tuple import (  # noqa: F401
+        CoordsTuple,
+        FittableCoordsTuple,
         SpectrumCoordsTuple,
     )
     from .random import (  # noqa: F401

@@ -1,15 +1,16 @@
 __all__ = ["OptimizeResultType"]
 
-import math
-from typing import Literal, Self
+from typing import TYPE_CHECKING, Literal, Self
 
 from pydantic import validate_call
-from scipy.optimize import OptimizeResult
 
 from quasar_typing.numpy import FloatMatrix, FloatVector
 
+if TYPE_CHECKING:
+    from scipy.optimize import OptimizeResult
 
-class OptimizeResultType(OptimizeResult):
+
+class OptimizeResultType:
     """
     scipy.optimize.OptimizeResult with Pydantic validation support.
     """
@@ -43,7 +44,7 @@ class OptimizeResultType(OptimizeResult):
         self.success: bool = success
 
     @classmethod
-    def fromFitInfo(cls, fit_info: OptimizeResult) -> Self:
+    def fromFitInfo(cls, fit_info: "OptimizeResult") -> Self:
         return cls(
             x=fit_info.x,
             cost=fit_info.cost,
@@ -62,6 +63,7 @@ class OptimizeResultType(OptimizeResult):
     @classmethod
     def _validate(cls, value: object) -> Self:
         from pydantic_core import PydanticCustomError
+        from scipy.optimize import OptimizeResult
 
         if isinstance(value, cls):
             return value
@@ -104,8 +106,9 @@ class OptimizeResultType(OptimizeResult):
 
     @property
     def reduced_chi2(self) -> float:
+        from numpy import inf
         dof = self.dof
-        return math.inf if dof <= 0 else (self.chi2 / dof)
+        return inf if dof <= 0 else (self.chi2 / dof)
 
     @property
     def n_lb(self) -> int:

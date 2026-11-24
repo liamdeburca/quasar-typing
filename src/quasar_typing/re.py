@@ -1,3 +1,7 @@
+__all__ = [
+    "StrPattern",
+]
+
 import re
 from typing import Annotated
 

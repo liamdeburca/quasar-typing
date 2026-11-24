@@ -1,14 +1,15 @@
 __all__ = ["CosmologyType"]
 
-from astropy.cosmology import Cosmology
-from pydantic_core.core_schema import no_info_plain_validator_function
+from typing import TYPE_CHECKING, Annotated, Any
 
-from quasar_typing.utils import isinstance_func
+from quasar_typing.utils import CannotInstantiate, isinstance_validator_lazy
 
+if TYPE_CHECKING:
+    from astropy.cosmology import Cosmology
 
-class CosmologyType(Cosmology):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(Cosmology)
-        )
+    class CosmologyType(Cosmology, CannotInstantiate): ...
+else:
+    type CosmologyType = Annotated[
+        Any,
+        isinstance_validator_lazy("astropy.cosmology", "Cosmology"),
+    ]

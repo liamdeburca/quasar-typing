@@ -1,20 +1,21 @@
-import logging
+__all__ = [
+    "FileHandlerType",
+    "LoggerType",
+]
 
-from pydantic_core.core_schema import no_info_plain_validator_function
+from typing import TYPE_CHECKING, Annotated, Any
 
-from quasar_typing.utils import isinstance_func
-
-
-class LoggerType(logging.Logger):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(logging.Logger)
-        )
-
-class FileHandlerType(logging.FileHandler):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(logging.FileHandler)
-        )
+if TYPE_CHECKING:
+    from logging import FileHandler, Logger
+    class LoggerType(Logger): ...
+    class FileHandlerType(FileHandler): ...
+else:
+    from quasar_typing.utils import isinstance_validator_lazy
+    type LoggerType = Annotated[
+        Any,
+        isinstance_validator_lazy("logging", "Logger"),
+    ]
+    type FileHandlerType = Annotated[
+        Any,
+        isinstance_validator_lazy("logging", "FileHandler"),
+    ]

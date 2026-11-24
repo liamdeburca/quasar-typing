@@ -1,10 +1,11 @@
 import sys
-from importlib import import_module
+from importlib.util import find_spec
 from typing import TYPE_CHECKING
 
 from lazy_imports import LazyImporter
 
-import_module("astropy")
+if find_spec("astropy") is None:
+    raise ImportError("quasar_typing.astropy requires astropy")
 
 _import_structure: dict[str, list[str]] = {
     "coordinates": [

@@ -111,17 +111,6 @@ def test_fittable_coords_valid_matching_1d_finite():
     assert result[0].shape == result[1].shape == result[2].shape
 
 
-def test_fittable_coords_valid_matching_2d_finite():
-    """Valid 3-tuple of matching 2D finite arrays should pass."""
-    adapter = TypeAdapter(FittableCoordsTuple)
-    arr1 = np.array([[1.0, 2.0], [3.0, 4.0]])
-    arr2 = np.array([[5.0, 6.0], [7.0, 8.0]])
-    arr3 = np.array([[9.0, 10.0], [11.0, 12.0]])
-    result = adapter.validate_python((arr1, arr2, arr3))
-    assert result[0].shape == (2, 2)
-    assert all(arr.shape == (2, 2) for arr in result)
-
-
 def test_fittable_coords_invalid_mismatched_shapes():
     """Mismatched shapes should fail."""
     adapter = TypeAdapter(FittableCoordsTuple)

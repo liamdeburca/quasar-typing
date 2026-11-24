@@ -1,26 +1,24 @@
 __all__ = ["CacheType", "LRUCacheType"]
 
-from importlib import import_module
+from typing import TYPE_CHECKING, Annotated, Any
 
-import_module("cachetools")
+from quasar_typing.utils import (
+    check_module,
+    isinstance_validator_lazy,
+)
 
-from cachetools import Cache, LRUCache
-from pydantic_core.core_schema import no_info_plain_validator_function
+check_module("cachetools", "quasar_typing.cachetools")
 
-from quasar_typing.utils import isinstance_func
-
-
-class CacheType(Cache):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(Cache)
-        )
-
-
-class LRUCacheType(LRUCache):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(LRUCache)
-        )
+if TYPE_CHECKING:
+    from cachetools import Cache, LRUCache
+    class CacheType(Cache): ...
+    class LRUCacheType(LRUCache): ...
+else:
+    type CacheType = Annotated[
+        Any,
+        isinstance_validator_lazy("cachetools", "Cache"),
+    ]
+    type LRUCacheType = Annotated[
+        Any,
+        isinstance_validator_lazy("cachetools", "LRUCache"),
+    ]

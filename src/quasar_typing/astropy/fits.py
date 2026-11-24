@@ -5,39 +5,36 @@ __all__ = [
     "PrimaryHDUType"
 ]
 
-from astropy.io.fits.hdu import BinTableHDU, HDUList, ImageHDU, PrimaryHDU
-from pydantic_core.core_schema import no_info_plain_validator_function
+from typing import TYPE_CHECKING, Annotated, Any
 
-from quasar_typing.utils import isinstance_func
+if TYPE_CHECKING:
+    from astropy.io.fits.hdu import (
+        BinTableHDU,
+        HDUList,
+        ImageHDU,
+        PrimaryHDU,
+    )
 
+    class HDUListType(HDUList): ...
+    class PrimaryHDUType(PrimaryHDU): ...
+    class ImageHDUType(ImageHDU): ...
+    class BinTableHDUType(BinTableHDU): ...
+else:
+    from quasar_typing.utils import isinstance_validator_lazy
 
-class HDUListType(HDUList):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(HDUList)
-        )
-
-
-class PrimaryHDUType(PrimaryHDU):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(PrimaryHDU)
-        )
-
-
-class ImageHDUType(ImageHDU):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(ImageHDU)
-        )
-
-
-class BinTableHDUType(BinTableHDU):
-    @classmethod
-    def __get_pydantic_core_schema__(cls, source_type, handler):
-        return no_info_plain_validator_function(
-            isinstance_func(BinTableHDU)
-        )
+    type HDUListType = Annotated[
+        Any,
+        isinstance_validator_lazy("astropy.io.fits.hdu", "HDUList"),
+    ]
+    type PrimaryHDUType = Annotated[
+        Any,
+        isinstance_validator_lazy("astropy.io.fits.hdu", "PrimaryHDU"),
+    ]
+    type ImageHDUType = Annotated[
+        Any,
+        isinstance_validator_lazy("astropy.io.fits.hdu", "ImageHDU"),
+    ]
+    type BinTableHDUType = Annotated[
+        Any,
+        isinstance_validator_lazy("astropy.io.fits.hdu", "BinTableHDU"),
+    ]
