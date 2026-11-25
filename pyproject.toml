@@ -35,6 +35,7 @@ dev = [
     "cachetools==7.0.5",
     "dynesty==3.0.0",
     "h5py==3.16.0",
+    "matplotlib",
 ]
 
 [project.urls]
