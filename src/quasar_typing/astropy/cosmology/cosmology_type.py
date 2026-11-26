@@ -2,13 +2,11 @@ __all__ = ["CosmologyType"]
 
 from typing import TYPE_CHECKING, Annotated, Any
 
-from quasar_typing.utils import CannotInstantiate, isinstance_validator_lazy
-
 if TYPE_CHECKING:
     from astropy.cosmology import Cosmology
-
-    class CosmologyType(Cosmology, CannotInstantiate): ...
+    type CosmologyType = Cosmology
 else:
+    from quasar_typing.utils import isinstance_validator_lazy
     type CosmologyType = Annotated[
         Any,
         isinstance_validator_lazy("astropy.cosmology", "Cosmology"),

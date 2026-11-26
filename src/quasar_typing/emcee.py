@@ -18,9 +18,10 @@ if TYPE_CHECKING:
     from emcee.backends.backend import Backend
     from emcee.ensemble import EnsembleSampler
     from emcee.moves.move import Move
-    class BackendType(Backend): ...
-    class EnsembleSamplerType(EnsembleSampler): ...
-    class MoveType(Move): ...
+    type HDFBackendType = Any
+    type BackendType = Backend
+    type EnsembleSamplerType = EnsembleSampler
+    type MoveType = Move
 else:
     type BackendType = Annotated[
         Any,

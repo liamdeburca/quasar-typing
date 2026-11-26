@@ -12,19 +12,21 @@ from typing import Annotated, Any, NamedTuple
 
 import pytest
 from pydantic import (
-    AfterValidator,
     BaseModel,
-    BeforeValidator,
+    GetPydanticSchema,
     TypeAdapter,
     ValidationError,
 )
 from pydantic_core import PydanticCustomError
 
-from quasar_typing import utils
 from quasar_typing.utils import (
     after_validator_decorator,
     before_validator_decorator,
     check_module,
+    dict_coersion_func,
+    dict_coersion_func_lazy,
+    dict_coersion_validator,
+    dict_coersion_validator_lazy,
     isinstance_func,
     isinstance_func_lazy,
     isinstance_validator,
@@ -37,14 +39,10 @@ from quasar_typing.utils import (
     simple_coersion_func_lazy,
     simple_coersion_validator,
     simple_coersion_validator_lazy,
-    simple_dict_coersion_func,
-    simple_dict_coersion_func_lazy,
-    simple_dict_coersion_validator,
-    simple_dict_coersion_validator_lazy,
-    simple_tuple_coersion_func,
-    simple_tuple_coersion_func_lazy,
-    simple_tuple_coersion_validator,
-    simple_tuple_coersion_validator_lazy,
+    tuple_coersion_func,
+    tuple_coersion_func_lazy,
+    tuple_coersion_validator,
+    tuple_coersion_validator_lazy,
     type_adapter_func,
     type_adapter_func_lazy,
     type_adapter_validator,
@@ -54,12 +52,18 @@ from quasar_typing.utils import (
     validate_call_validator,
     validate_call_validator_lazy,
 )
+from quasar_typing.utils import core as utils
+
+
+def _run(marker: GetPydanticSchema, value: Any) -> Any:
+    """Apply a schema generator to ``value`` through a TypeAdapter."""
+    return TypeAdapter(Annotated[Any, marker]).validate_python(value)
 
 
 @pytest.fixture
 def count_imports(monkeypatch):
     """
-    Record every ``import_module`` call made by quasar_typing.utils.
+    Record every ``import_module`` call made by quasar_typing.utils.core.
 
     Returns
     -------
@@ -81,16 +85,16 @@ class TestDecorators:
     """The thin pydantic wrappers."""
 
     def test_before_validator_decorator(self):
-        """Wraps a function as a pydantic BeforeValidator."""
+        """Wraps a function as a schema generator that runs first."""
         v = before_validator_decorator(str)
-        assert isinstance(v, BeforeValidator)
-        assert v.func is str
+        assert isinstance(v, GetPydanticSchema)
+        assert _run(v, 5) == "5"
 
     def test_after_validator_decorator(self):
-        """Wraps a function as a pydantic AfterValidator."""
+        """Wraps a function as a schema generator that runs last."""
         v = after_validator_decorator(str)
-        assert isinstance(v, AfterValidator)
-        assert v.func is str
+        assert isinstance(v, GetPydanticSchema)
+        assert _run(v, 5) == "5"
 
 
 class TestIsinstanceFunc:
@@ -239,28 +243,28 @@ class TestValidatorWrappers:
     """The decorator-returning convenience wrappers."""
 
     def test_isinstance_validator(self):
-        """Returns an AfterValidator around an isinstance check."""
+        """Returns a schema generator around an isinstance check."""
         v = isinstance_validator(Decimal)
-        assert isinstance(v, AfterValidator)
-        assert v.func(Decimal(1)) == Decimal(1)
+        assert isinstance(v, GetPydanticSchema)
+        assert _run(v, Decimal(1)) == Decimal(1)
 
     def test_isinstance_validator_lazy(self):
-        """Returns an AfterValidator around a deferred check."""
+        """Returns a schema generator around a deferred check."""
         v = isinstance_validator_lazy("decimal", "Decimal")
-        assert isinstance(v, AfterValidator)
-        assert v.func(Decimal(1)) == Decimal(1)
+        assert isinstance(v, GetPydanticSchema)
+        assert _run(v, Decimal(1)) == Decimal(1)
 
     def test_simple_coersion_validator(self):
-        """Returns a BeforeValidator around a coercion."""
+        """Returns a schema generator around a coercion."""
         v = simple_coersion_validator(Decimal)
-        assert isinstance(v, BeforeValidator)
-        assert v.func("1.5") == Decimal("1.5")
+        assert isinstance(v, GetPydanticSchema)
+        assert _run(v, "1.5") == Decimal("1.5")
 
     def test_simple_coersion_validator_lazy(self):
-        """Returns a BeforeValidator around a deferred coercion."""
+        """Returns a schema generator around a deferred coercion."""
         v = simple_coersion_validator_lazy("decimal", "Decimal")
-        assert isinstance(v, BeforeValidator)
-        assert v.func("1.5") == Decimal("1.5")
+        assert isinstance(v, GetPydanticSchema)
+        assert _run(v, "1.5") == Decimal("1.5")
 
 
 class Point(BaseModel):
@@ -401,28 +405,28 @@ class TestModelValidatorWrappers:
     """The ``model_validate`` / ``TypeAdapter`` validator wrappers."""
 
     def test_model_validate_validator(self):
-        """Returns an AfterValidator around model_validate."""
+        """Returns a schema generator around model_validate."""
         v = model_validate_validator(Point)
-        assert isinstance(v, AfterValidator)
-        assert v.func({"x": 1}) == Point(x=1)
+        assert isinstance(v, GetPydanticSchema)
+        assert _run(v, {"x": 1}) == Point(x=1)
 
     def test_model_validate_validator_lazy(self):
-        """Returns an AfterValidator around a deferred model_validate."""
+        """Returns a schema generator around a deferred model_validate."""
         v = model_validate_validator_lazy("tests.utils.test_utils", "Point")
-        assert isinstance(v, AfterValidator)
-        assert v.func({"x": 1}) == Point(x=1)
+        assert isinstance(v, GetPydanticSchema)
+        assert _run(v, {"x": 1}) == Point(x=1)
 
     def test_type_adapter_validator(self):
-        """Returns an AfterValidator around a TypeAdapter."""
+        """Returns a schema generator around a TypeAdapter."""
         v = type_adapter_validator(int)
-        assert isinstance(v, AfterValidator)
-        assert v.func("3") == 3
+        assert isinstance(v, GetPydanticSchema)
+        assert _run(v, "3") == 3
 
     def test_type_adapter_validator_lazy(self):
-        """Returns an AfterValidator around a deferred TypeAdapter."""
+        """Returns a schema generator around a deferred TypeAdapter."""
         v = type_adapter_validator_lazy("decimal", "Decimal")
-        assert isinstance(v, AfterValidator)
-        assert v.func("1.5") == Decimal("1.5")
+        assert isinstance(v, GetPydanticSchema)
+        assert _run(v, "1.5") == Decimal("1.5")
 
     def test_end_to_end_in_annotation(self):
         """The lazy validator works inside an Annotated type."""
@@ -455,22 +459,22 @@ class TestSimpleTupleCoersionFunc:
 
     def test_tuple_is_splatted(self):
         """A tuple becomes ``t(*value)``."""
-        assert simple_tuple_coersion_func(Pair)((1, 2)) == Pair(1, 2)
+        assert tuple_coersion_func(Pair)((1, 2)) == Pair(1, 2)
 
     def test_existing_instance_passes_through_unchanged(self):
         """A tuple that is already a ``t`` is not rebuilt."""
         pair = Pair(1, 2)
-        assert simple_tuple_coersion_func(Pair)(pair) is pair
+        assert tuple_coersion_func(Pair)(pair) is pair
 
     @pytest.mark.parametrize("value", [[1, 2], {"a": 1, "b": 2}, 5, "ab"])
     def test_non_tuples_pass_through_untouched(self, value):
         """Only tuples are coerced; others are left for later validators."""
-        assert simple_tuple_coersion_func(Pair)(value) is value
+        assert tuple_coersion_func(Pair)(value) is value
 
     def test_wrong_arity_raises_validation_error(self):
         """A constructor failure surfaces as PydanticCustomError."""
         with pytest.raises(PydanticCustomError, match="Pair"):
-            simple_tuple_coersion_func(Pair)((1, 2, 3))
+            tuple_coersion_func(Pair)((1, 2, 3))
 
 
 class TestSimpleTupleCoersionFuncLazy:
@@ -480,36 +484,36 @@ class TestSimpleTupleCoersionFuncLazy:
 
     def test_tuple_is_splatted(self):
         """A tuple becomes the resolved type."""
-        func = simple_tuple_coersion_func_lazy(*self.TARGET)
+        func = tuple_coersion_func_lazy(*self.TARGET)
         assert func((1, 2)) == Pair(1, 2)
 
     def test_non_tuple_passes_through_untouched(self):
         """Non-tuples are returned as the identical object."""
-        func = simple_tuple_coersion_func_lazy(*self.TARGET)
+        func = tuple_coersion_func_lazy(*self.TARGET)
         value = [1, 2]
         assert func(value) is value
 
     def test_resolves_the_module_only_once(self, count_imports):
         """The resolved coercion is cached across validations."""
-        func = simple_tuple_coersion_func_lazy(*self.TARGET)
+        func = tuple_coersion_func_lazy(*self.TARGET)
         for _ in range(5):
             func((1, 2))
         assert count_imports.count(self.TARGET[0]) == 1
 
     def test_does_not_resolve_before_first_call(self, count_imports):
         """Building the coercion must not import anything."""
-        simple_tuple_coersion_func_lazy(*self.TARGET)
+        tuple_coersion_func_lazy(*self.TARGET)
         assert count_imports == []
 
     def test_missing_module_raises_validation_error(self):
         """An unimportable module surfaces as PydanticCustomError."""
-        func = simple_tuple_coersion_func_lazy("quasar_typing_no_mod", "T")
+        func = tuple_coersion_func_lazy("quasar_typing_no_mod", "T")
         with pytest.raises(PydanticCustomError):
             func((1, 2))
 
     def test_missing_attribute_raises_validation_error(self):
         """A missing attribute surfaces as PydanticCustomError."""
-        func = simple_tuple_coersion_func_lazy(self.TARGET[0], "NoSuchName")
+        func = tuple_coersion_func_lazy(self.TARGET[0], "NoSuchName")
         with pytest.raises(PydanticCustomError):
             func((1, 2))
 
@@ -519,58 +523,58 @@ class TestSimpleDictCoersionFunc:
 
     def test_dict_is_splatted(self):
         """A dict becomes ``t(**value)``."""
-        assert simple_dict_coersion_func(Point)({"x": 3}) == Point(x=3)
+        assert dict_coersion_func(Point)({"x": 3}) == Point(x=3)
 
     def test_existing_instance_passes_through_unchanged(self):
         """A value that is already a ``t`` is not rebuilt."""
         point = Point(x=1)
-        assert simple_dict_coersion_func(Point)(point) is point
+        assert dict_coersion_func(Point)(point) is point
 
     @pytest.mark.parametrize("value", [[("x", 1)], (1,), 5, "x", None])
     def test_non_dicts_pass_through_untouched(self, value):
         """Only dicts are coerced; others are left for later validators."""
-        assert simple_dict_coersion_func(Point)(value) is value
+        assert dict_coersion_func(Point)(value) is value
 
     def test_empty_dict_is_coerced_by_default(self):
         """With ``allow_empty`` (the default), ``{}`` builds ``t()``."""
-        assert simple_dict_coersion_func(Box)({}).x == 0
+        assert dict_coersion_func(Box)({}).x == 0
 
     def test_empty_dict_passes_through_when_disallowed(self):
         """With ``allow_empty=False``, ``{}`` is returned unchanged."""
         value: dict = {}
-        func = simple_dict_coersion_func(Box, allow_empty=False)
+        func = dict_coersion_func(Box, allow_empty=False)
         assert func(value) is value
 
     def test_non_empty_dict_still_coerced_when_empty_disallowed(self):
         """``allow_empty=False`` only affects empty dicts."""
-        func = simple_dict_coersion_func(Box, allow_empty=False)
+        func = dict_coersion_func(Box, allow_empty=False)
         assert func({"x": 2}).x == 2
 
     def test_dict_subclass_is_coerced(self):
         """Any ``dict`` subclass counts as a dict."""
-        func = simple_dict_coersion_func(Point)
+        func = dict_coersion_func(Point)
         assert func(OrderedDict(x=5)) == Point(x=5)
 
     def test_instance_wins_over_dict_check(self):
         """A dict-subclass target is not rebuilt from itself."""
-        func = simple_dict_coersion_func(OrderedDict)
+        func = dict_coersion_func(OrderedDict)
         value = OrderedDict(a=1)
         assert func(value) is value
 
     def test_bad_contents_raise_validation_error(self):
         """A constructor failure surfaces as PydanticCustomError."""
         with pytest.raises(PydanticCustomError, match="Point"):
-            simple_dict_coersion_func(Point)({"x": "not an int"})
+            dict_coersion_func(Point)({"x": "not an int"})
 
     def test_unknown_keyword_raises_validation_error(self):
         """Keys the constructor rejects are wrapped, not leaked."""
         with pytest.raises(PydanticCustomError):
-            simple_dict_coersion_func(Box)({"nope": 1})
+            dict_coersion_func(Box)({"nope": 1})
 
     def test_non_string_keys_raise_validation_error(self):
         """``t(**value)`` TypeErrors are wrapped too."""
         with pytest.raises(PydanticCustomError):
-            simple_dict_coersion_func(Box)({1: 2})
+            dict_coersion_func(Box)({1: 2})
 
     def test_braces_in_constructor_error_do_not_break_message(self):
         """Brace characters in the cause must not be re-interpreted."""
@@ -580,13 +584,13 @@ class TestSimpleDictCoersionFunc:
                 raise KeyError("{x} {0}")
 
         with pytest.raises(PydanticCustomError) as info:
-            simple_dict_coersion_func(Braces)({"a": 1})
+            dict_coersion_func(Braces)({"a": 1})
         assert "{x} {0}" in info.value.message()
 
     def test_original_exception_is_chained(self):
         """The constructor's exception is kept as ``__cause__``."""
         with pytest.raises(PydanticCustomError) as info:
-            simple_dict_coersion_func(Box)({"nope": 1})
+            dict_coersion_func(Box)({"nope": 1})
         assert isinstance(info.value.__cause__, TypeError)
 
 
@@ -597,48 +601,48 @@ class TestSimpleDictCoersionFuncLazy:
 
     def test_dict_is_splatted(self):
         """A dict becomes the resolved type."""
-        func = simple_dict_coersion_func_lazy(*self.TARGET)
+        func = dict_coersion_func_lazy(*self.TARGET)
         assert func({"x": 1}) == Point(x=1)
 
     def test_instance_passes_through_unchanged(self):
         """An existing instance is returned as the identical object."""
-        func = simple_dict_coersion_func_lazy(*self.TARGET)
+        func = dict_coersion_func_lazy(*self.TARGET)
         point = Point(x=1)
         assert func(point) is point
 
     def test_allow_empty_is_forwarded(self):
         """``allow_empty=False`` reaches the resolved coercion."""
         value: dict = {}
-        func = simple_dict_coersion_func_lazy(*self.TARGET, allow_empty=False)
+        func = dict_coersion_func_lazy(*self.TARGET, allow_empty=False)
         assert func(value) is value
 
     def test_empty_dict_coerced_by_default(self):
         """The default allows empty dicts, so a required field fails."""
-        func = simple_dict_coersion_func_lazy(*self.TARGET)
+        func = dict_coersion_func_lazy(*self.TARGET)
         with pytest.raises(PydanticCustomError):
             func({})
 
     def test_resolves_the_module_only_once(self, count_imports):
         """The resolved coercion is cached across validations."""
-        func = simple_dict_coersion_func_lazy(*self.TARGET)
+        func = dict_coersion_func_lazy(*self.TARGET)
         for _ in range(5):
             func({"x": 1})
         assert count_imports.count(self.TARGET[0]) == 1
 
     def test_does_not_resolve_before_first_call(self, count_imports):
         """Building the coercion must not import anything."""
-        simple_dict_coersion_func_lazy(*self.TARGET)
+        dict_coersion_func_lazy(*self.TARGET)
         assert count_imports == []
 
     def test_missing_module_raises_validation_error(self):
         """An unimportable module surfaces as PydanticCustomError."""
-        func = simple_dict_coersion_func_lazy("quasar_typing_no_mod", "T")
+        func = dict_coersion_func_lazy("quasar_typing_no_mod", "T")
         with pytest.raises(PydanticCustomError):
             func({"x": 1})
 
     def test_missing_attribute_raises_validation_error(self):
         """A missing attribute surfaces as PydanticCustomError."""
-        func = simple_dict_coersion_func_lazy(self.TARGET[0], "NoSuchName")
+        func = dict_coersion_func_lazy(self.TARGET[0], "NoSuchName")
         with pytest.raises(PydanticCustomError):
             func({"x": 1})
 
@@ -647,40 +651,40 @@ class TestCoersionValidatorWrappers:
     """The tuple and dict validator constructors."""
 
     def test_tuple_validator(self):
-        """Returns a BeforeValidator around tuple coercion."""
-        v = simple_tuple_coersion_validator(Pair)
-        assert isinstance(v, BeforeValidator)
-        assert v.func((1, 2)) == Pair(1, 2)
+        """Returns a schema generator around tuple coercion."""
+        v = tuple_coersion_validator(Pair)
+        assert isinstance(v, GetPydanticSchema)
+        assert _run(v, (1, 2)) == Pair(1, 2)
 
     def test_tuple_validator_lazy(self):
-        """Returns a BeforeValidator around deferred tuple coercion."""
-        v = simple_tuple_coersion_validator_lazy(
+        """Returns a schema generator around deferred tuple coercion."""
+        v = tuple_coersion_validator_lazy(
             "tests.utils.test_utils", "Pair"
         )
-        assert isinstance(v, BeforeValidator)
-        assert v.func((1, 2)) == Pair(1, 2)
+        assert isinstance(v, GetPydanticSchema)
+        assert _run(v, (1, 2)) == Pair(1, 2)
 
     def test_dict_validator(self):
-        """Returns a BeforeValidator around dict coercion."""
-        v = simple_dict_coersion_validator(Point)
-        assert isinstance(v, BeforeValidator)
-        assert v.func({"x": 1}) == Point(x=1)
+        """Returns a schema generator around dict coercion."""
+        v = dict_coersion_validator(Point)
+        assert isinstance(v, GetPydanticSchema)
+        assert _run(v, {"x": 1}) == Point(x=1)
 
     def test_dict_validator_forwards_allow_empty(self):
         """``allow_empty`` is forwarded to the coercion."""
-        v = simple_dict_coersion_validator(Box, allow_empty=False)
+        v = dict_coersion_validator(Box, allow_empty=False)
         value: dict = {}
-        assert v.func(value) is value
+        assert _run(v, value) is value
 
     def test_dict_validator_lazy(self):
-        """Returns a BeforeValidator around deferred dict coercion."""
-        v = simple_dict_coersion_validator_lazy(
+        """Returns a schema generator around deferred dict coercion."""
+        v = dict_coersion_validator_lazy(
             "tests.utils.test_utils", "Point", allow_empty=False
         )
-        assert isinstance(v, BeforeValidator)
-        assert v.func({"x": 1}) == Point(x=1)
+        assert isinstance(v, GetPydanticSchema)
+        assert _run(v, {"x": 1}) == Point(x=1)
         value: dict = {}
-        assert v.func(value) is value
+        assert _run(v, value) is value
 
 
 class TestCoersionEndToEnd:
@@ -690,7 +694,7 @@ class TestCoersionEndToEnd:
         return TypeAdapter(
             Annotated[
                 Any,
-                simple_dict_coersion_validator_lazy(
+                dict_coersion_validator_lazy(
                     "tests.utils.test_utils", "Point", allow_empty=allow_empty
                 ),
                 isinstance_validator_lazy("tests.utils.test_utils", "Point"),
@@ -732,7 +736,7 @@ class TestCoersionEndToEnd:
         ta = TypeAdapter(
             Annotated[
                 Any,
-                simple_tuple_coersion_validator(Pair),
+                tuple_coersion_validator(Pair),
                 isinstance_validator(Pair),
             ]
         )
@@ -829,13 +833,13 @@ class TestValidateCallValidatorWrappers:
     """The ``validate_call`` validator constructors."""
 
     def test_validator_is_after_validator(self):
-        """Returns an AfterValidator."""
-        assert isinstance(validate_call_validator(Point), AfterValidator)
+        """Returns a schema generator."""
+        assert isinstance(validate_call_validator(Point), GetPydanticSchema)
 
     def test_validator_lazy_is_after_validator(self):
-        """Returns an AfterValidator, without importing the target."""
+        """Returns a schema generator, without importing the target."""
         v = validate_call_validator_lazy("tests.utils.test_utils", "Point")
-        assert isinstance(v, AfterValidator)
+        assert isinstance(v, GetPydanticSchema)
 
     def test_end_to_end_in_annotation(self):
         """Accepts instances and rejects everything else in a TypeAdapter."""

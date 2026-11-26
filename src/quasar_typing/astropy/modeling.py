@@ -14,10 +14,9 @@ if TYPE_CHECKING:
         Model,
         Parameter,
     )
-
-    class ModelType(Model): ...
-    class Fittable1DModelType(Fittable1DModel): ...
-    class ParameterType(Parameter): ...
+    type ModelType = Model
+    type Fittable1DModelType = Fittable1DModel
+    type ParameterType = Parameter
 
     T = TypeVar("T", bound=Fittable1DModelType)
 

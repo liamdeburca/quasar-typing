@@ -7,8 +7,8 @@ from typing import TYPE_CHECKING, Annotated, Any
 
 if TYPE_CHECKING:
     from matplotlib.text import Annotation, Text
-    class AnnotationType(Annotation): ...
-    class TextType(Text): ...
+    type AnnotationType = Annotation
+    type TextType = Text
 else:
     from quasar_typing.utils import isinstance_validator_lazy
     type AnnotationType = Annotated[

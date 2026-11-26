@@ -4,12 +4,12 @@ from typing import TYPE_CHECKING, Annotated, Any
 
 if TYPE_CHECKING:
     from astropy.coordinates.sky_coordinate import SkyCoord
-    class SkyCoordType(SkyCoord): ...
+    type SkyCoordType = SkyCoord
 else:
     from quasar_typing.utils import (
+        dict_coersion_validator_lazy,
         isinstance_validator_lazy,
-        simple_dict_coersion_validator_lazy,
-        simple_tuple_coersion_validator_lazy,
+        tuple_coersion_validator_lazy,
     )
 
     _module_and_name = (
@@ -19,7 +19,7 @@ else:
 
     type SkyCoordType = Annotated[
         Any,
-        simple_tuple_coersion_validator_lazy(*_module_and_name),
-        simple_dict_coersion_validator_lazy(*_module_and_name),
+        tuple_coersion_validator_lazy(*_module_and_name),
+        dict_coersion_validator_lazy(*_module_and_name),
         isinstance_validator_lazy(*_module_and_name)
     ]

@@ -20,10 +20,10 @@ if TYPE_CHECKING:
         PathCollection,
         PolyCollection,
     )
-    class FillBetweenPolyCollectionType(FillBetweenPolyCollection): ...
-    class LineCollectionType(LineCollection): ...
-    class PathCollectionType(PathCollection): ...
-    class PolyCollectionType(PolyCollection): ...
+    type FillBetweenPolyCollectionType = FillBetweenPolyCollection
+    type LineCollectionType = LineCollection
+    type PathCollectionType = PathCollection
+    type PolyCollectionType = PolyCollection
 else:
     from quasar_typing.utils import isinstance_validator_lazy
     type FillBetweenPolyCollectionType = Annotated[

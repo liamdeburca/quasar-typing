@@ -12,7 +12,8 @@ from quasar_typing.utils import (
 
 if TYPE_CHECKING:
     from numpy.random import RandomState
-    class StrictRandomStateType(RandomState): ...
+    type StrictRandomStateType = RandomState
+    type RandomStateType = RandomState
 else:
     type StrictRandomStateType = Annotated[
         Any,

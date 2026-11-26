@@ -19,12 +19,6 @@ __all__ = [
 ]
 from typing import TYPE_CHECKING, Annotated, Literal
 
-from quasar_typing.utils import before_validator_decorator
-
-coerce_to_simple_string = before_validator_decorator(
-    lambda s: str(s).strip().lower()
-)
-
 if TYPE_CHECKING:
     type Method = str | Literal["bootstrap"]
     type FWHMStrategy = str | Literal["narrowest", "average", "widest"]
@@ -49,7 +43,9 @@ if TYPE_CHECKING:
     type HostGalaxyTemplateName = str | Literal["bc2003"]
     type LineType = str | Literal["n", "b"]
 else:
-    from pydantic import StringConstraints
+    from pydantic import BeforeValidator, StringConstraints
+
+    coerce_to_simple_string = BeforeValidator(lambda s: str(s).strip().lower())
     
     type Method = Annotated[
         Literal["bootstrap"],
@@ -98,7 +94,7 @@ else:
     ]
 
     type ModelName = Annotated[str, StringConstraints(min_length=1)]
-    type ParameterName = ModelName
+    type ParameterName = Annotated[str, StringConstraints(min_length=1)]
 
     type TemplateName = Annotated[
         str,

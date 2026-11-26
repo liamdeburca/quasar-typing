@@ -11,8 +11,8 @@ check_module("cachetools", "quasar_typing.cachetools")
 
 if TYPE_CHECKING:
     from cachetools import Cache, LRUCache
-    class CacheType(Cache): ...
-    class LRUCacheType(LRUCache): ...
+    type CacheType = Cache
+    type LRUCacheType = LRUCache
 else:
     type CacheType = Annotated[
         Any,

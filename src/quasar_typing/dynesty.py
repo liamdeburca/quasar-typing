@@ -14,8 +14,8 @@ check_module("dynesty", "quasar_typing.dynesty")
 if TYPE_CHECKING:
     from dynesty import DynamicNestedSampler
     from dynesty.sampler import Sampler
-    class SamplerType(Sampler): ...
-    class DynamicNestedSamplerType(DynamicNestedSampler): ...
+    type SamplerType = Sampler
+    type DynamicNestedSamplerType = DynamicNestedSampler
 else:
     type SamplerType = Annotated[
         Any,

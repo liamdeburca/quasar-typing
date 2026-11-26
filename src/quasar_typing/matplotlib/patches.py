@@ -7,8 +7,8 @@ from typing import TYPE_CHECKING, Annotated, Any
 
 if TYPE_CHECKING:
     from matplotlib.patches import Patch, Rectangle
-    class PatchType(Patch): ...
-    class RectangleType(Rectangle): ...
+    type PatchType = Patch
+    type RectangleType = Rectangle
 else:
     from quasar_typing.utils import isinstance_validator_lazy
     type PatchType = Annotated[

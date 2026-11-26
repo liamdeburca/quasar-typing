@@ -14,11 +14,10 @@ if TYPE_CHECKING:
         ImageHDU,
         PrimaryHDU,
     )
-
-    class HDUListType(HDUList): ...
-    class PrimaryHDUType(PrimaryHDU): ...
-    class ImageHDUType(ImageHDU): ...
-    class BinTableHDUType(BinTableHDU): ...
+    type HDUListType = HDUList
+    type PrimaryHDUType = PrimaryHDU
+    type ImageHDUType = ImageHDU
+    type BinTableHDUType = BinTableHDU
 else:
     from quasar_typing.utils import isinstance_validator_lazy
 
