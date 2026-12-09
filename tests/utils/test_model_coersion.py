@@ -14,7 +14,7 @@ from collections import OrderedDict
 from typing import Annotated, Any
 
 import pytest
-from pydantic import BaseModel, GetPydanticSchema, TypeAdapter, ValidationError
+from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from quasar_typing.utils import (
     coersion,
@@ -24,6 +24,7 @@ from quasar_typing.utils import (
     model_coersion_validator,
     model_coersion_validator_lazy,
 )
+from quasar_typing.utils.core import _SchemaMarker
 from tests.utils.deferred_targets import Item, Rec
 
 TARGETS = "tests.utils.deferred_targets"
@@ -125,10 +126,10 @@ class TestModelCoersionLazy:
 
 class TestModelCoersionValidator:
     def test_returns_a_schema_generator(self):
-        assert isinstance(model_coersion_validator(Item), GetPydanticSchema)
+        assert isinstance(model_coersion_validator(Item), _SchemaMarker)
         assert isinstance(
             model_coersion_validator_lazy(TARGETS, "Item"),
-            GetPydanticSchema,
+            _SchemaMarker,
         )
 
     @pytest.mark.parametrize("cls", [Item, Rec])

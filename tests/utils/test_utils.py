@@ -6,6 +6,8 @@ These helpers underpin every lazily-validated type in the package: the
 that importing an annotation never imports its dependency.
 """
 
+import subprocess
+import sys
 from collections import OrderedDict
 from decimal import Decimal
 from typing import Annotated, Any, NamedTuple
@@ -13,7 +15,6 @@ from typing import Annotated, Any, NamedTuple
 import pytest
 from pydantic import (
     BaseModel,
-    GetPydanticSchema,
     TypeAdapter,
     ValidationError,
 )
@@ -53,9 +54,10 @@ from quasar_typing.utils import (
     validate_call_validator_lazy,
 )
 from quasar_typing.utils import core as utils
+from quasar_typing.utils.core import _SchemaMarker
 
 
-def _run(marker: GetPydanticSchema, value: Any) -> Any:
+def _run(marker: _SchemaMarker, value: Any) -> Any:
     """Apply a schema generator to ``value`` through a TypeAdapter."""
     return TypeAdapter(Annotated[Any, marker]).validate_python(value)
 
@@ -87,13 +89,13 @@ class TestDecorators:
     def test_before_validator_decorator(self):
         """Wraps a function as a schema generator that runs first."""
         v = before_validator_decorator(str)
-        assert isinstance(v, GetPydanticSchema)
+        assert isinstance(v, _SchemaMarker)
         assert _run(v, 5) == "5"
 
     def test_after_validator_decorator(self):
         """Wraps a function as a schema generator that runs last."""
         v = after_validator_decorator(str)
-        assert isinstance(v, GetPydanticSchema)
+        assert isinstance(v, _SchemaMarker)
         assert _run(v, 5) == "5"
 
 
@@ -245,25 +247,25 @@ class TestValidatorWrappers:
     def test_isinstance_validator(self):
         """Returns a schema generator around an isinstance check."""
         v = isinstance_validator(Decimal)
-        assert isinstance(v, GetPydanticSchema)
+        assert isinstance(v, _SchemaMarker)
         assert _run(v, Decimal(1)) == Decimal(1)
 
     def test_isinstance_validator_lazy(self):
         """Returns a schema generator around a deferred check."""
         v = isinstance_validator_lazy("decimal", "Decimal")
-        assert isinstance(v, GetPydanticSchema)
+        assert isinstance(v, _SchemaMarker)
         assert _run(v, Decimal(1)) == Decimal(1)
 
     def test_simple_coersion_validator(self):
         """Returns a schema generator around a coercion."""
         v = simple_coersion_validator(Decimal)
-        assert isinstance(v, GetPydanticSchema)
+        assert isinstance(v, _SchemaMarker)
         assert _run(v, "1.5") == Decimal("1.5")
 
     def test_simple_coersion_validator_lazy(self):
         """Returns a schema generator around a deferred coercion."""
         v = simple_coersion_validator_lazy("decimal", "Decimal")
-        assert isinstance(v, GetPydanticSchema)
+        assert isinstance(v, _SchemaMarker)
         assert _run(v, "1.5") == Decimal("1.5")
 
 
@@ -407,25 +409,25 @@ class TestModelValidatorWrappers:
     def test_model_validate_validator(self):
         """Returns a schema generator around model_validate."""
         v = model_validate_validator(Point)
-        assert isinstance(v, GetPydanticSchema)
+        assert isinstance(v, _SchemaMarker)
         assert _run(v, {"x": 1}) == Point(x=1)
 
     def test_model_validate_validator_lazy(self):
         """Returns a schema generator around a deferred model_validate."""
         v = model_validate_validator_lazy("tests.utils.test_utils", "Point")
-        assert isinstance(v, GetPydanticSchema)
+        assert isinstance(v, _SchemaMarker)
         assert _run(v, {"x": 1}) == Point(x=1)
 
     def test_type_adapter_validator(self):
         """Returns a schema generator around a TypeAdapter."""
         v = type_adapter_validator(int)
-        assert isinstance(v, GetPydanticSchema)
+        assert isinstance(v, _SchemaMarker)
         assert _run(v, "3") == 3
 
     def test_type_adapter_validator_lazy(self):
         """Returns a schema generator around a deferred TypeAdapter."""
         v = type_adapter_validator_lazy("decimal", "Decimal")
-        assert isinstance(v, GetPydanticSchema)
+        assert isinstance(v, _SchemaMarker)
         assert _run(v, "1.5") == Decimal("1.5")
 
     def test_end_to_end_in_annotation(self):
@@ -653,7 +655,7 @@ class TestCoersionValidatorWrappers:
     def test_tuple_validator(self):
         """Returns a schema generator around tuple coercion."""
         v = tuple_coersion_validator(Pair)
-        assert isinstance(v, GetPydanticSchema)
+        assert isinstance(v, _SchemaMarker)
         assert _run(v, (1, 2)) == Pair(1, 2)
 
     def test_tuple_validator_lazy(self):
@@ -661,13 +663,13 @@ class TestCoersionValidatorWrappers:
         v = tuple_coersion_validator_lazy(
             "tests.utils.test_utils", "Pair"
         )
-        assert isinstance(v, GetPydanticSchema)
+        assert isinstance(v, _SchemaMarker)
         assert _run(v, (1, 2)) == Pair(1, 2)
 
     def test_dict_validator(self):
         """Returns a schema generator around dict coercion."""
         v = dict_coersion_validator(Point)
-        assert isinstance(v, GetPydanticSchema)
+        assert isinstance(v, _SchemaMarker)
         assert _run(v, {"x": 1}) == Point(x=1)
 
     def test_dict_validator_forwards_allow_empty(self):
@@ -681,7 +683,7 @@ class TestCoersionValidatorWrappers:
         v = dict_coersion_validator_lazy(
             "tests.utils.test_utils", "Point", allow_empty=False
         )
-        assert isinstance(v, GetPydanticSchema)
+        assert isinstance(v, _SchemaMarker)
         assert _run(v, {"x": 1}) == Point(x=1)
         value: dict = {}
         assert _run(v, value) is value
@@ -834,12 +836,12 @@ class TestValidateCallValidatorWrappers:
 
     def test_validator_is_after_validator(self):
         """Returns a schema generator."""
-        assert isinstance(validate_call_validator(Point), GetPydanticSchema)
+        assert isinstance(validate_call_validator(Point), _SchemaMarker)
 
     def test_validator_lazy_is_after_validator(self):
         """Returns a schema generator, without importing the target."""
         v = validate_call_validator_lazy("tests.utils.test_utils", "Point")
-        assert isinstance(v, GetPydanticSchema)
+        assert isinstance(v, _SchemaMarker)
 
     def test_end_to_end_in_annotation(self):
         """Accepts instances and rejects everything else in a TypeAdapter."""
@@ -913,3 +915,25 @@ class TestCannotInstantiate:
 
         with pytest.raises(TypeError):
             CannotInstantiate(1, two=2)
+
+
+class TestImportLaziness:
+    """Decorating a function must not import pydantic."""
+
+    @pytest.mark.parametrize(
+        "decorator", ["before_validator_decorator", "after_validator_decorator"]
+    )
+    def test_decorator_does_not_import_pydantic(self, decorator):
+        code = (
+            "import sys\n"
+            f"from quasar_typing.utils import {decorator}\n"
+            f"m = {decorator}(str)\n"
+            "assert 'pydantic' not in sys.modules\n"
+            "assert 'pydantic_core' not in sys.modules\n"
+        )
+        subprocess.run([sys.executable, "-c", code], check=True)
+
+    def test_marker_exposes_both_schema_hooks(self):
+        marker = _SchemaMarker(lambda source, handler: handler(source))
+        assert marker.get_pydantic_core_schema is not None
+        assert callable(marker.__get_pydantic_core_schema__)

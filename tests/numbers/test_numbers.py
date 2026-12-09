@@ -3,8 +3,11 @@
 Tests cover:
 - RightAscension: float [0, 360) in degrees
 - Declination: float [-90, 90] in degrees
-- Redshift: float [0, ∞)
-- Distance: float [0, ∞)
+- Redshift: finite float [0, ∞)
+- Distance: finite float [0, ∞)
+- Probability: float [0, 1]
+- LogProbability: finite float (-∞, 0]
+- Uncertainty: finite float [0, ∞)
 """
 import pytest
 from pydantic import BaseModel, TypeAdapter, ValidationError
@@ -12,9 +15,12 @@ from pydantic import BaseModel, TypeAdapter, ValidationError
 from quasar_typing.numbers import (
     Declination,
     Distance,
+    LogProbability,
     PolynomialOrder,
+    Probability,
     Redshift,
     RightAscension,
+    Uncertainty,
     WindowSize,
 )
 
@@ -987,3 +993,157 @@ class TestMiscEdgeCases:
             model = Model(order=i)
             assert model.order == i
             assert model.order > 0
+
+
+NAN = float("nan")
+INF = float("inf")
+
+
+class TestNonFiniteValues:
+    """Which types reject NaN and infinity."""
+
+    @pytest.mark.parametrize(
+        "type_",
+        [Redshift, Distance, Uncertainty, LogProbability, Probability,
+         RightAscension, Declination],
+    )
+    @pytest.mark.parametrize("value", [NAN, INF, -INF])
+    def test_rejects_nan_and_infinities(self, type_, value):
+        with pytest.raises(ValidationError):
+            TypeAdapter(type_).validate_python(value)
+
+    @pytest.mark.parametrize("type_", [Redshift, Distance, Uncertainty])
+    def test_nonnegative_types_reject_positive_infinity_explicitly(
+        self, type_
+    ):
+        """`ge=0` alone would admit +inf; `allow_inf_nan=False` stops it."""
+        with pytest.raises(ValidationError, match="finite"):
+            TypeAdapter(type_).validate_python(INF)
+
+    @pytest.mark.parametrize("type_", [Redshift, Distance, Uncertainty])
+    def test_nonnegative_types_still_accept_large_finite_values(self, type_):
+        assert TypeAdapter(type_).validate_python(1e300) == 1e300
+
+    @pytest.mark.parametrize("type_", [Redshift, Distance, Uncertainty])
+    def test_nonnegative_types_reject_nonfinite_values_in_models(
+        self, type_
+    ):
+        class Model(BaseModel):
+            value: type_
+
+        for bad in (NAN, INF, -INF):
+            with pytest.raises(ValidationError):
+                Model(value=bad)
+
+
+class TestProbability:
+    """Test Probability validation - float in [0, 1]."""
+
+    @pytest.mark.parametrize("value", [0.0, 1e-300, 0.25, 0.5, 0.999, 1.0])
+    def test_accepts_values_in_unit_interval(self, value):
+        assert TypeAdapter(Probability).validate_python(value) == value
+
+    @pytest.mark.parametrize("value", [-1e-9, -0.1, 1.0000001, 1.5, 100.0])
+    def test_rejects_values_outside_unit_interval(self, value):
+        with pytest.raises(ValidationError):
+            TypeAdapter(Probability).validate_python(value)
+
+    def test_error_messages_name_the_bound(self):
+        ta = TypeAdapter(Probability)
+        with pytest.raises(ValidationError, match="greater than or equal"):
+            ta.validate_python(-0.1)
+        with pytest.raises(ValidationError, match="less than or equal"):
+            ta.validate_python(1.1)
+
+    def test_coerces_int_and_numeric_string(self):
+        ta = TypeAdapter(Probability)
+        assert ta.validate_python(1) == 1.0
+        assert isinstance(ta.validate_python(1), float)
+        assert ta.validate_python("0.5") == 0.5
+
+    def test_rejects_non_numeric_string_and_none(self):
+        ta = TypeAdapter(Probability)
+        for bad in ("high", None):
+            with pytest.raises(ValidationError):
+                ta.validate_python(bad)
+
+    def test_in_model(self):
+        class Model(BaseModel):
+            p: Probability
+
+        assert Model(p=0.3).p == 0.3
+        with pytest.raises(ValidationError):
+            Model(p=2.0)
+
+
+class TestLogProbability:
+    """Test LogProbability validation - finite float in (-inf, 0]."""
+
+    @pytest.mark.parametrize("value", [0.0, -1e-9, -1.0, -50.0, -1e300])
+    def test_accepts_nonpositive_finite_values(self, value):
+        assert TypeAdapter(LogProbability).validate_python(value) == value
+
+    @pytest.mark.parametrize("value", [1e-9, 0.5, 1.0, 100.0])
+    def test_rejects_positive_values(self, value):
+        with pytest.raises(ValidationError):
+            TypeAdapter(LogProbability).validate_python(value)
+
+    def test_rejects_negative_infinity(self):
+        """log(0) = -inf is not representable as a `LogProbability`."""
+        with pytest.raises(ValidationError, match="finite"):
+            TypeAdapter(LogProbability).validate_python(-INF)
+
+    def test_is_log_of_a_probability(self):
+        import math
+
+        ta = TypeAdapter(LogProbability)
+        for p in (1.0, 0.5, 1e-10):
+            assert ta.validate_python(math.log(p)) == math.log(p)
+
+    def test_rejects_none_and_non_numeric(self):
+        ta = TypeAdapter(LogProbability)
+        for bad in (None, "x"):
+            with pytest.raises(ValidationError):
+                ta.validate_python(bad)
+
+
+class TestUncertainty:
+    """Test Uncertainty validation - finite float in [0, inf)."""
+
+    @pytest.mark.parametrize("value", [0.0, 1e-300, 0.01, 1.0, 1e12])
+    def test_accepts_nonnegative_finite_values(self, value):
+        assert TypeAdapter(Uncertainty).validate_python(value) == value
+
+    @pytest.mark.parametrize("value", [-1e-12, -0.1, -1.0])
+    def test_rejects_negative_values(self, value):
+        with pytest.raises(ValidationError, match="greater than or equal"):
+            TypeAdapter(Uncertainty).validate_python(value)
+
+    def test_not_bounded_above_by_one(self):
+        """Unlike `Probability`, uncertainties may exceed 1."""
+        assert TypeAdapter(Uncertainty).validate_python(5.0) == 5.0
+
+    def test_coerces_int_and_numeric_string(self):
+        ta = TypeAdapter(Uncertainty)
+        assert ta.validate_python(2) == 2.0
+        assert ta.validate_python("0.25") == 0.25
+
+    def test_rejects_none_and_non_numeric(self):
+        ta = TypeAdapter(Uncertainty)
+        for bad in (None, "x"):
+            with pytest.raises(ValidationError):
+                ta.validate_python(bad)
+
+
+class TestBooleanInput:
+    """`bool` is a subclass of `int`, so every numeric type admits it."""
+
+    @pytest.mark.parametrize(
+        "type_",
+        [
+            Redshift, Distance, Uncertainty, Probability, RightAscension,
+            Declination,
+        ],
+    )
+    def test_true_is_coerced_to_one(self, type_):
+        assert TypeAdapter(type_).validate_python(True) == 1.0

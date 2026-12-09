@@ -21,18 +21,16 @@ Two families are provided:
 """
 
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from .core import (
+    _SchemaMarker,
     _after_schema,
     _build_context,
     _get_type,
     _lazy_func,
 )
 from .errors import _error
-
-if TYPE_CHECKING:
-    from pydantic import GetPydanticSchema
 
 
 ### isinstance
@@ -72,12 +70,12 @@ def isinstance_func_lazy(module: str, name: str) -> Callable[[Any], Any]:
     return _lazy_func(module, name, isinstance_func)
 
 
-def isinstance_validator(t: type) -> "GetPydanticSchema":
+def isinstance_validator(t: type) -> "_SchemaMarker":
     """Schema generator for :func:`isinstance_func`."""
     return _after_schema(isinstance_func(t))
 
 
-def isinstance_validator_lazy(module: str, name: str) -> "GetPydanticSchema":
+def isinstance_validator_lazy(module: str, name: str) -> "_SchemaMarker":
     """Schema generator for :func:`isinstance_func_lazy`."""
     return _after_schema(isinstance_func_lazy(module, name))
 
@@ -124,7 +122,7 @@ def validate_call_func_lazy(module: str, name: str) -> Callable[[Any], Any]:
     return _lazy_func(module, name, validate_call_func)
 
 
-def validate_call_validator(t: type) -> "GetPydanticSchema":
+def validate_call_validator(t: type) -> "_SchemaMarker":
     """Schema generator for :func:`validate_call_func`."""
     return _after_schema(validate_call_func(t))
 
@@ -132,7 +130,7 @@ def validate_call_validator(t: type) -> "GetPydanticSchema":
 def validate_call_validator_lazy(
     module: str,
     name: str,
-) -> "GetPydanticSchema":
+) -> "_SchemaMarker":
     """Schema generator for :func:`validate_call_func_lazy`."""
     return _after_schema(validate_call_func_lazy(module, name))
 
@@ -171,7 +169,7 @@ def model_validate_func_lazy(module: str, name: str) -> Callable[[Any], Any]:
     return _lazy_func(module, name, model_validate_func)
 
 
-def model_validate_validator(t: type) -> "GetPydanticSchema":
+def model_validate_validator(t: type) -> "_SchemaMarker":
     """Schema generator for :func:`model_validate_func`."""
     return _after_schema(model_validate_func(t))
 
@@ -179,7 +177,7 @@ def model_validate_validator(t: type) -> "GetPydanticSchema":
 def model_validate_validator_lazy(
     module: str,
     name: str,
-) -> "GetPydanticSchema":
+) -> "_SchemaMarker":
     """Schema generator for :func:`model_validate_func_lazy`."""
     return _after_schema(model_validate_func_lazy(module, name))
 
@@ -220,7 +218,7 @@ def type_adapter_func_lazy(module: str, name: str) -> Callable[[Any], Any]:
     return _lazy_func(module, name, type_adapter_func)
 
 
-def type_adapter_validator(t: type) -> "GetPydanticSchema":
+def type_adapter_validator(t: type) -> "_SchemaMarker":
     """Schema generator for :func:`type_adapter_func`."""
     return _after_schema(type_adapter_func(t))
 
@@ -228,7 +226,7 @@ def type_adapter_validator(t: type) -> "GetPydanticSchema":
 def type_adapter_validator_lazy(
     module: str,
     name: str,
-) -> "GetPydanticSchema":
+) -> "_SchemaMarker":
     """Schema generator for :func:`type_adapter_func_lazy`."""
     return _after_schema(type_adapter_func_lazy(module, name))
 
@@ -236,7 +234,7 @@ def type_adapter_validator_lazy(
 ### Real schema
 
 
-def schema_validator(t: type) -> "GetPydanticSchema":
+def schema_validator(t: type) -> "_SchemaMarker":
     """
     Schema generator that uses the real schema of ``t``.
 
@@ -247,16 +245,14 @@ def schema_validator(t: type) -> "GetPydanticSchema":
 
     Returns
     -------
-    pydantic.GetPydanticSchema
+    _SchemaMarker
         Marker for ``Annotated[Any, ...]``. Equivalent to annotating with
         ``t`` directly, but composable with other markers.
     """
-    from pydantic import GetPydanticSchema
-
-    return GetPydanticSchema(lambda source, handler: handler(t))
+    return _SchemaMarker(lambda source, handler: handler(t))
 
 
-def schema_validator_lazy(module: str, name: str) -> "GetPydanticSchema":
+def schema_validator_lazy(module: str, name: str) -> "_SchemaMarker":
     """
     Schema generator that uses the real schema of a type imported lazily.
 
@@ -269,7 +265,7 @@ def schema_validator_lazy(module: str, name: str) -> "GetPydanticSchema":
 
     Returns
     -------
-    pydantic.GetPydanticSchema
+    _SchemaMarker
         Marker for ``Annotated[Any, ...]``. While a model or dataclass is
         being defined it reports an unresolved forward reference, so the
         class is left incomplete and the module is not imported. Pydantic
@@ -286,12 +282,11 @@ def schema_validator_lazy(module: str, name: str) -> "GetPydanticSchema":
     The cost of the deferred build moves to the first validation of every
     class that uses it.
     """
-    from pydantic import GetPydanticSchema
-    from pydantic.errors import PydanticUndefinedAnnotation
-
     fallback = type_adapter_validator_lazy(module, name)
 
     def get_schema(source: Any, handler: Any) -> Any:
+        from pydantic.errors import PydanticUndefinedAnnotation
+
         context = _build_context()
         if context == "define":
             raise PydanticUndefinedAnnotation(
@@ -301,4 +296,4 @@ def schema_validator_lazy(module: str, name: str) -> "GetPydanticSchema":
             return handler(_get_type(module, name))
         return fallback.get_pydantic_core_schema(source, handler)
 
-    return GetPydanticSchema(get_schema)
+    return _SchemaMarker(get_schema)

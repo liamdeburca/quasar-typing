@@ -16,6 +16,7 @@ _import_structure: dict[str, list[str]] = {
     ],
     "axis": [
         "AxisType",
+        "SecondaryAxisType",
     ],
     "collections": [
         "FillBetweenPolyCollectionType",
@@ -60,7 +61,7 @@ _import_structure: dict[str, list[str]] = {
 if TYPE_CHECKING:
     from .artist import ArtistType  # noqa: F401
     from .axes import AxesType  # noqa: F401
-    from .axis import AxisType  # noqa: F401
+    from .axis import AxisType, SecondaryAxisType  # noqa: F401
     from .collections import (  # noqa: F401
         FillBetweenPolyCollectionType,
         LineCollectionType,

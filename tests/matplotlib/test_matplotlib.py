@@ -42,6 +42,7 @@ def _artists(fig, ax):
     cases = {
         "AxesType": ax,
         "AxisType": ax.xaxis,
+        "SecondaryAxisType": ax.secondary_xaxis("top"),
         "FigureType": fig,
         "SubFigureType": fig.subfigures(1, 1),
         "ArtistType": line,
@@ -92,6 +93,18 @@ def test_rejects_wrong_matplotlib_kind(fig_ax):
         _model(qm.AxesType)(value=fig)
     with pytest.raises(ValidationError):
         _model(qm.FigureType)(value=ax)
+
+
+def test_secondary_axis_is_not_a_plain_axis(fig_ax):
+    """A SecondaryAxis is neither an Axis nor an Axes, and vice versa."""
+    _, ax = fig_ax
+    secondary = ax.secondary_yaxis("right")
+    with pytest.raises(ValidationError):
+        _model(qm.AxisType)(value=secondary)
+    with pytest.raises(ValidationError):
+        _model(qm.SecondaryAxisType)(value=ax.xaxis)
+    with pytest.raises(ValidationError):
+        _model(qm.SecondaryAxisType)(value=ax)
 
 
 def test_subclass_relationships(fig_ax):

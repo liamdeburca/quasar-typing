@@ -12,15 +12,11 @@ a schema generator that is placed inside ``Annotated[...]``.
 """
 
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
-from .core import _before_schema, _lazy_func
+from .core import _before_schema, _lazy_func, _SchemaMarker
 from .errors import _coersion_error
 from .validation import type_adapter_func
-
-if TYPE_CHECKING:
-    from pydantic import GetPydanticSchema
-
 
 ### Functions
 
@@ -204,12 +200,12 @@ def model_coersion_func_lazy(
 ### Schema generators
 
 
-def simple_coersion_validator(t: type) -> "GetPydanticSchema":
+def simple_coersion_validator(t: type) -> "_SchemaMarker":
     """Schema generator for :func:`simple_coersion_func`."""
     return _before_schema(simple_coersion_func(t))
 
 
-def tuple_coersion_validator(t: type) -> "GetPydanticSchema":
+def tuple_coersion_validator(t: type) -> "_SchemaMarker":
     """Schema generator for :func:`tuple_coersion_func`."""
     return _before_schema(tuple_coersion_func(t))
 
@@ -217,7 +213,7 @@ def tuple_coersion_validator(t: type) -> "GetPydanticSchema":
 def dict_coersion_validator(
     t: type,
     allow_empty: bool = True,
-) -> "GetPydanticSchema":
+) -> "_SchemaMarker":
     """Schema generator for :func:`dict_coersion_func`."""
     return _before_schema(dict_coersion_func(t, allow_empty=allow_empty))
 
@@ -225,7 +221,7 @@ def dict_coersion_validator(
 def simple_coersion_validator_lazy(
     module: str,
     name: str,
-) -> "GetPydanticSchema":
+) -> "_SchemaMarker":
     """Schema generator for :func:`simple_coersion_func_lazy`."""
     return _before_schema(simple_coersion_func_lazy(module, name))
 
@@ -233,7 +229,7 @@ def simple_coersion_validator_lazy(
 def tuple_coersion_validator_lazy(
     module: str,
     name: str,
-) -> "GetPydanticSchema":
+) -> "_SchemaMarker":
     """Schema generator for :func:`tuple_coersion_func_lazy`."""
     return _before_schema(tuple_coersion_func_lazy(module, name))
 
@@ -242,14 +238,14 @@ def dict_coersion_validator_lazy(
     module: str,
     name: str,
     allow_empty: bool = True,
-) -> "GetPydanticSchema":
+) -> "_SchemaMarker":
     """Schema generator for :func:`dict_coersion_func_lazy`."""
     return _before_schema(
         dict_coersion_func_lazy(module, name, allow_empty=allow_empty)
     )
 
 
-def model_coersion_validator(t: type) -> "GetPydanticSchema":
+def model_coersion_validator(t: type) -> "_SchemaMarker":
     """Schema generator for :func:`model_coersion_func`."""
     return _before_schema(model_coersion_func(t))
 
@@ -257,6 +253,6 @@ def model_coersion_validator(t: type) -> "GetPydanticSchema":
 def model_coersion_validator_lazy(
     module: str,
     name: str,
-) -> "GetPydanticSchema":
+) -> "_SchemaMarker":
     """Schema generator for :func:`model_coersion_func_lazy`."""
     return _before_schema(model_coersion_func_lazy(module, name))

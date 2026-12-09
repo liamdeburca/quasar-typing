@@ -2,7 +2,7 @@
 Private helpers shared by the coersion and validation schema generators.
 
 Every public helper in :mod:`quasar_typing.utils` is a *schema generator*:
-a :class:`pydantic.GetPydanticSchema` marker that is placed inside
+a :class:`_SchemaMarker` that is placed inside
 ``Annotated[...]`` and builds (or wraps) the core schema of the annotated
 type. Pydantic and pydantic-core are imported inside the functions that need
 them so that importing this module is free.
@@ -12,12 +12,33 @@ import sys
 from collections.abc import Callable
 from importlib import import_module
 from importlib.util import find_spec
-from typing import TYPE_CHECKING, Any, Literal, NoReturn
+from typing import Any, Literal, NoReturn
 
 from .errors import _error
 
-if TYPE_CHECKING:
-    from pydantic import GetPydanticSchema
+
+class _SchemaMarker:
+    """
+    Pydantic schema generator that does not import pydantic until used.
+
+    Works like :class:`pydantic.GetPydanticSchema`: placed in
+    ``Annotated[...]`` metadata, pydantic calls it while building the
+    schema. Unlike ``GetPydanticSchema`` it can be created without
+    importing pydantic, so decorating a function at module level is free.
+
+    Parameters
+    ----------
+    get_schema : callable
+        ``(source, handler) -> core_schema``, as for ``GetPydanticSchema``.
+    """
+
+    __slots__ = ("get_pydantic_core_schema",)
+
+    def __init__(self, get_schema: Callable[[Any, Any], Any]) -> None:
+        self.get_pydantic_core_schema = get_schema
+
+    def __get_pydantic_core_schema__(self, source: Any, handler: Any) -> Any:
+        return self.get_pydantic_core_schema(source, handler)
 
 
 def _get_type(module: str, name: str) -> type:
@@ -89,7 +110,7 @@ def _lazy_func(
     return func
 
 
-def _before_schema(func: Callable[[Any], Any]) -> "GetPydanticSchema":
+def _before_schema(func: Callable[[Any], Any]) -> "_SchemaMarker":
     """
     Schema generator that runs ``func`` on the raw input, then validates.
 
@@ -100,26 +121,23 @@ def _before_schema(func: Callable[[Any], Any]) -> "GetPydanticSchema":
 
     Returns
     -------
-    pydantic.GetPydanticSchema
+    _SchemaMarker
         Marker equivalent to ``BeforeValidator(func)``.
     """
-    from pydantic import GetPydanticSchema
-    from pydantic_core.core_schema import no_info_before_validator_function
-
     def get_schema(source: Any, handler: Any) -> Any:
+        from pydantic_core.core_schema import no_info_before_validator_function
         return no_info_before_validator_function(func, handler(source))
-
-    return GetPydanticSchema(get_schema)
+    return _SchemaMarker(get_schema)
 
 
 def before_validator_decorator(
     func: Callable[[Any], Any],
-) -> "GetPydanticSchema":
+) -> "_SchemaMarker":
     """Wrap ``func`` in a schema generator that runs before validation."""
     return _before_schema(func)
 
 
-def _after_schema(func: Callable[[Any], Any]) -> "GetPydanticSchema":
+def _after_schema(func: Callable[[Any], Any]) -> "_SchemaMarker":
     """
     Schema generator that validates, then runs ``func`` on the result.
 
@@ -130,21 +148,18 @@ def _after_schema(func: Callable[[Any], Any]) -> "GetPydanticSchema":
 
     Returns
     -------
-    pydantic.GetPydanticSchema
+    _SchemaMarker
         Marker equivalent to ``AfterValidator(func)``.
     """
-    from pydantic import GetPydanticSchema
-    from pydantic_core.core_schema import no_info_after_validator_function
-
     def get_schema(source: Any, handler: Any) -> Any:
+        from pydantic_core.core_schema import no_info_after_validator_function
         return no_info_after_validator_function(func, handler(source))
-
-    return GetPydanticSchema(get_schema)
+    return _SchemaMarker(get_schema)
 
 
 def after_validator_decorator(
     func: Callable[[Any], Any],
-) -> "GetPydanticSchema":
+) -> "_SchemaMarker":
     """Wrap ``func`` in a schema generator that runs after validation."""
     return _after_schema(func)
 

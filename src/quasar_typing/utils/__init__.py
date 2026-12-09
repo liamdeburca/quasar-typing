@@ -5,6 +5,8 @@ Schema generators for lazily-validated annotations.
     Private helpers, ``check_module`` and ``CannotInstantiate``.
 ``coersion``
     Functions and generators that convert the input *before* validation.
+``errors``
+    Functions that generate errors for coersion and validation.
 ``validation``
     Functions and generators that check the value *after* validation, or
     replace its schema with the real schema of a lazily imported type.
@@ -41,6 +43,10 @@ _import_structure: dict[str, list[str]] = {
         "tuple_coersion_func_lazy",
         "tuple_coersion_validator",
         "tuple_coersion_validator_lazy",
+    ],
+    "errors": [
+        "_coersion_error",
+        "_error",
     ],
     "validation": [
         "isinstance_func",
@@ -88,6 +94,10 @@ if TYPE_CHECKING:
         after_validator_decorator,
         before_validator_decorator,
         check_module,
+    )
+    from .errors import (  # noqa: F401
+        _coersion_error,
+        _error,
     )
     from .validation import (  # noqa: F401
         isinstance_func,

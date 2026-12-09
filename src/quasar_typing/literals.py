@@ -43,10 +43,24 @@ if TYPE_CHECKING:
     type HostGalaxyTemplateName = str | Literal["bc2003"]
     type LineType = str | Literal["n", "b"]
 else:
-    from pydantic import BeforeValidator, StringConstraints
+    from quasar_typing.utils import (
+        _error,
+        after_validator_decorator,
+        before_validator_decorator,
+    )
 
-    coerce_to_simple_string = BeforeValidator(lambda s: str(s).strip().lower())
+    @before_validator_decorator
+    def coerce_to_simple_string(value: str) -> str:
+        return str(value).strip().lower()
+
+
+    @after_validator_decorator
+    def validate_non_empty_string(value: str) -> str:
+        if not value:
+            raise _error("Value must be a non-empty string")
+        return value
     
+
     type Method = Annotated[
         Literal["bootstrap"],
         coerce_to_simple_string,
@@ -90,16 +104,22 @@ else:
     type JSONExt = Annotated[
         Literal[".json", ".yaml", ".yml", ".toml", ".toon"],
         coerce_to_simple_string,
-        StringConstraints(pattern="^..+"),
     ]
 
-    type ModelName = Annotated[str, StringConstraints(min_length=1)]
-    type ParameterName = Annotated[str, StringConstraints(min_length=1)]
-
+    type ModelName = Annotated[
+        str, 
+        coerce_to_simple_string,
+        validate_non_empty_string,
+    ]
+    type ParameterName = Annotated[
+        str,
+        coerce_to_simple_string,
+        validate_non_empty_string,
+    ]
     type TemplateName = Annotated[
         str,
         coerce_to_simple_string,
-        StringConstraints(min_length=1),
+        validate_non_empty_string,
     ]
     type BalmerSeriesTemplateName = Annotated[
         Literal["sh1995"],

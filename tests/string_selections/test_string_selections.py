@@ -173,12 +173,13 @@ class TestStringSelectionValidate:
         assert "pl" in result
         assert "fe" in result
 
-    def test_validate_empty_set_defaults_to_all(self):
-        """_validate with empty set defaults to 'all'."""
-        adapter = TypeAdapter(DataTypes)
-        result = adapter.validate_python(set())
-        # Empty set should be coerced to {"all"}
-        assert "pl" in result
+    @pytest.mark.parametrize("empty", [set(), [], (), frozenset()])
+    def test_validate_empty_collection_stays_empty(self, empty):
+        """Only None defaults to 'all'; empty collections select nothing."""
+        result = TypeAdapter(DataTypes).validate_python(empty)
+        assert isinstance(result, DataTypes)
+        assert len(result) == 0
+        assert not any(result.to_fixed().values())
 
     def test_validate_invalid_type_raises_error(self):
         """_validate with invalid type raises ValidationError."""
@@ -462,18 +463,16 @@ class TestStringSelectionPydanticValidationErrors:
     """Tests for Pydantic validation error handling"""
 
     def test_invalid_string_in_bounded_selection(self):
-        """Invalid string in bounded selection gets filtered out by init."""
-        # DataTypes.__init__ filters using XOR with _string_options
-        # Only strings in _string_options are kept
-        sel = DataTypes({"pl", "invalid"})
-        # The set contains only what's in _string_options
-        assert "pl" in sel
-        assert "invalid" not in sel
+        """Strings outside `_string_options` are rejected, not filtered."""
+        with pytest.raises(ValueError, match="invalid"):
+            DataTypes({"pl", "invalid"})
+        with pytest.raises(ValidationError, match="invalid"):
+            TypeAdapter(DataTypes).validate_python({"pl", "invalid"})
 
     def test_validation_with_invalid_type_fails(self):
         """Validation fails with completely invalid type."""
         adapter = TypeAdapter(DataTypes)
-        with pytest.raises(ValidationError):
+        with pytest.raises(TypeError):
             adapter.validate_python(123)
 
     def test_validation_with_nested_model(self):

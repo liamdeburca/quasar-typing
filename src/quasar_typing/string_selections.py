@@ -13,9 +13,8 @@ __all__ = [
     "VaryLines",
 ]
 
+from collections.abc import Iterable
 from typing import Literal, Self, TypeVar
-
-from pydantic import validate_call
 
 T = TypeVar("T", bound=str)
 
@@ -29,6 +28,16 @@ class StringSelection(set[Literal["all"] | T]):
     are selected instead.
 
     Otherwise, this class acts as a regular set of strings. 
+
+    Validation
+    ----------
+    The selection is validated against the `_string_options` if defined.
+    If `all` is included in the selection, it is interpreted as selecting all
+    options except those explicitly excluded.
+
+    Coersion
+    --------
+    None is coerced to `cls({"all"})`.
 
     Examples
     --------
@@ -44,11 +53,29 @@ class StringSelection(set[Literal["all"] | T]):
     """
     _string_options: tuple[T, ...] = ()
 
-    @validate_call
     def __init__(self, selection: set[Literal["all"] | T]):
+        from quasar_typing.utils import _error
+
+        if not isinstance(selection, set):
+            if isinstance(selection, Iterable):
+                selection = set(selection)
+            else:
+                raise _error(
+                    "Selection must be a set or an iterable of strings, got "
+                    f"{type(selection)}",
+                )
+
         self._contains_all: bool = "all" in selection
 
         if self._string_options:
+            bad_inputs = [
+                s
+                for s in selection
+                if s != "all" and s not in self._string_options
+            ]
+            if bad_inputs:
+                raise _error(f"Invalid selection: {bad_inputs}")
+            
             super().__init__(
                 s
                 for s in self._string_options
@@ -95,7 +122,7 @@ class StringSelection(set[Literal["all"] | T]):
             return cls(value)
 
         try:
-            return cls(value or {"all"})
+            return cls({"all"} if value is None else value)
         except ValueError:
             raise PydanticCustomError(
                 "validation_error", 
