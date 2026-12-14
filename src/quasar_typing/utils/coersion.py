@@ -20,6 +20,7 @@ from .validation import type_adapter_func
 
 ### Functions
 
+
 def simple_coersion_func(t: type) -> Callable[[Any], Any]:
     """
     Coerce a value with ``t(value)``.
@@ -40,6 +41,7 @@ def simple_coersion_func(t: type) -> Callable[[Any], Any]:
     pydantic_core.PydanticCustomError
         From the returned function, if ``t(value)`` fails.
     """
+
     def func(value: Any) -> Any:
         if isinstance(value, t):
             return value
@@ -72,6 +74,7 @@ def tuple_coersion_func(t: type) -> Callable[[Any], Any]:
     pydantic_core.PydanticCustomError
         From the returned function, if ``t(*value)`` fails.
     """
+
     def func(value: Any) -> Any:
         if isinstance(value, t) or not isinstance(value, tuple):
             return value
@@ -110,6 +113,7 @@ def dict_coersion_func(
     pydantic_core.PydanticCustomError
         From the returned function, if ``t(**value)`` fails.
     """
+
     def func(value: Any) -> Any:
         if isinstance(value, t):
             return value
@@ -184,7 +188,9 @@ def dict_coersion_func_lazy(
 ) -> Callable[[Any], Any]:
     """Lazy twin of :func:`dict_coersion_func`."""
     return _lazy_func(
-        module, name, dict_coersion_func, 
+        module,
+        name,
+        dict_coersion_func,
         allow_empty=allow_empty,
     )
 

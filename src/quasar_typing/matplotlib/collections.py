@@ -20,12 +20,14 @@ if TYPE_CHECKING:
         PathCollection,
         PolyCollection,
     )
+
     type FillBetweenPolyCollectionType = FillBetweenPolyCollection
     type LineCollectionType = LineCollection
     type PathCollectionType = PathCollection
     type PolyCollectionType = PolyCollection
 else:
     from quasar_typing.utils import isinstance_validator_lazy
+
     type FillBetweenPolyCollectionType = Annotated[
         Any,
         isinstance_validator_lazy(
@@ -34,19 +36,13 @@ else:
     ]
     type LineCollectionType = Annotated[
         Any,
-        isinstance_validator_lazy(
-            "matplotlib.collections", "LineCollection"
-        ),
+        isinstance_validator_lazy("matplotlib.collections", "LineCollection"),
     ]
     type PathCollectionType = Annotated[
         Any,
-        isinstance_validator_lazy(
-            "matplotlib.collections", "PathCollection"
-        ),
+        isinstance_validator_lazy("matplotlib.collections", "PathCollection"),
     ]
     type PolyCollectionType = Annotated[
         Any,
-        isinstance_validator_lazy(
-            "matplotlib.collections", "PolyCollection"
-        ),
+        isinstance_validator_lazy("matplotlib.collections", "PolyCollection"),
     ]

@@ -7,15 +7,13 @@ __all__ = [
 
 from typing import TYPE_CHECKING, Annotated, Any
 
-from quasar_typing.utils import (
-    check_module,
-    isinstance_validator_lazy,
-)
+from quasar_typing.utils import check_module, isinstance_validator_lazy
 
 check_module("h5py", "quasar_typing.h5py")
 
 if TYPE_CHECKING:
     from h5py import AttributeManager, Dataset, File, Group
+
     type AttributeManagerType = AttributeManager
     type DatasetType = Dataset
     type GroupType = Group

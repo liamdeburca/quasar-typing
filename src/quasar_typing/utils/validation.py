@@ -24,16 +24,16 @@ from collections.abc import Callable
 from typing import Any
 
 from .core import (
-    _SchemaMarker,
     _after_schema,
     _build_context,
     _get_type,
     _lazy_func,
+    _SchemaMarker,
 )
 from .errors import _error
 
-
 ### isinstance
+
 
 def isinstance_func(t: type) -> Callable[[Any], Any]:
     """
@@ -54,6 +54,7 @@ def isinstance_func(t: type) -> Callable[[Any], Any]:
     pydantic_core.PydanticCustomError
         From the returned function, if the input is not an instance.
     """
+
     def func(value: Any) -> Any:
         if not isinstance(value, t):
             raise _error(
@@ -82,6 +83,7 @@ def isinstance_validator_lazy(module: str, name: str) -> "_SchemaMarker":
 
 ### validate_call
 
+
 def validate_call_func[T](t: type[T]) -> Callable[[Any], T]:
     """
     Validate with ``pydantic.validate_call`` on an identity function.
@@ -106,6 +108,7 @@ def validate_call_func[T](t: type[T]) -> Callable[[Any], T]:
 
     def func(value):
         return value
+
     func.__annotations__ = {"value": t, "return": t}
 
     try:
@@ -136,6 +139,7 @@ def validate_call_validator_lazy(
 
 
 ### model_validate
+
 
 def model_validate_func(t: type) -> Callable[[Any], Any]:
     """
@@ -183,6 +187,7 @@ def model_validate_validator_lazy(
 
 
 ### TypeAdapter
+
 
 def type_adapter_func(t: type) -> Callable[[Any], Any]:
     """

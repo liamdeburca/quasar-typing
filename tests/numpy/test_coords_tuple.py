@@ -5,10 +5,7 @@ import pytest
 from pydantic import TypeAdapter, validate_call
 from pydantic_core import PydanticCustomError, ValidationError
 
-from quasar_typing.numpy import (
-    FittableCoordsTuple,
-    SpectrumCoordsTuple,
-)
+from quasar_typing.numpy import FittableCoordsTuple, SpectrumCoordsTuple
 
 # ============================================================================
 # SpectrumCoordsTuple (CoordsTuple[FloatVector]) Tests

@@ -14,6 +14,7 @@ class OptimizeResultType:
     """
     scipy.optimize.OptimizeResult with Pydantic validation support.
     """
+
     @validate_call
     def __init__(
         self,
@@ -73,7 +74,7 @@ class OptimizeResultType:
                 return cls.fromFitInfo(value)
             except Exception as exc:
                 raise PydanticCustomError(
-                    "validation_error", 
+                    "validation_error",
                     "Could not coerce OptimizeResult to OptimizeResultType",
                 ) from exc
         if isinstance(value, dict):
@@ -81,7 +82,7 @@ class OptimizeResultType:
                 return cls(**value)
             except Exception as exc:
                 raise PydanticCustomError(
-                    "validation_error", 
+                    "validation_error",
                     "Could not coerce dictionary to OptimizeResultType",
                 ) from exc
 
@@ -94,6 +95,7 @@ class OptimizeResultType:
     @classmethod
     def __get_pydantic_core_schema__(cls, source_type, handler):
         from pydantic_core.core_schema import no_info_plain_validator_function
+
         return no_info_plain_validator_function(cls._validate)
 
     @property
@@ -107,6 +109,7 @@ class OptimizeResultType:
     @property
     def reduced_chi2(self) -> float:
         from numpy import inf
+
         dof = self.dof
         return inf if dof <= 0 else (self.chi2 / dof)
 
@@ -123,16 +126,12 @@ class OptimizeResultType:
             self.x[sel],
             self.cost,
             self.fun[sel],
-            jac=None \
-                if self.jac is None \
-                else self.jac[sel,sel],
-            grad=None \
-                if self.grad is None \
-                else self.grad[sel],
+            jac=None if self.jac is None else self.jac[sel, sel],
+            grad=None if self.grad is None else self.grad[sel],
             optimality=self.optimality,
-            active_mask=None \
-                if self.active_mask is None \
-                else self.active_mask[sel],
+            active_mask=(
+                None if self.active_mask is None else self.active_mask[sel]
+            ),
             nfev=self.nfev,
             njev=self.njev,
             status=self.status,

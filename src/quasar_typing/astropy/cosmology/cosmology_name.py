@@ -1,7 +1,4 @@
-__all__ = [
-    "CosmologyName",
-    "StrictCosmologyName"
-]
+__all__ = ["CosmologyName", "StrictCosmologyName"]
 
 from typing import TYPE_CHECKING, Annotated, Literal
 
@@ -18,17 +15,19 @@ AVAILABLE: tuple[str] = (
     "WMAP9",
     "Planck13",
     "Planck15",
-    "Planck18"
+    "Planck18",
 )
+
 
 @after_validator_decorator
 def validate_cosmology_name(value: str) -> str:
     from pydantic_core import PydanticCustomError
+
     if value not in AVAILABLE:
         raise PydanticCustomError(
             "validation_error",
             "Invalid cosmology name. Choose from: {options}",
-            {"options": AVAILABLE}
+            {"options": AVAILABLE},
         )
     return value
 
@@ -44,6 +43,7 @@ def coerce_to_cosmology_name(value: str) -> str:
             return candidate
     return value
 
+
 if TYPE_CHECKING:
     type StrictCosmologyName = Literal[
         "WMAP1",
@@ -53,16 +53,15 @@ if TYPE_CHECKING:
         "WMAP9",
         "Planck13",
         "Planck15",
-        "Planck18"
+        "Planck18",
     ]
     type CosmologyName = str | StrictCosmologyName
 else:
     type StrictCosmologyName = Annotated[
-        str, 
+        str,
         validate_cosmology_name,
     ]
     type CosmologyName = Annotated[
-        StrictCosmologyName, 
+        StrictCosmologyName,
         coerce_to_cosmology_name,
     ]
-

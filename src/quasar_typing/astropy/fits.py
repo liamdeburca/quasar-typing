@@ -1,19 +1,10 @@
-__all__ = [
-    "BinTableHDUType",
-    "HDUListType",
-    "ImageHDUType",
-    "PrimaryHDUType"
-]
+__all__ = ["BinTableHDUType", "HDUListType", "ImageHDUType", "PrimaryHDUType"]
 
 from typing import TYPE_CHECKING, Annotated, Any
 
 if TYPE_CHECKING:
-    from astropy.io.fits.hdu import (
-        BinTableHDU,
-        HDUList,
-        ImageHDU,
-        PrimaryHDU,
-    )
+    from astropy.io.fits.hdu import BinTableHDU, HDUList, ImageHDU, PrimaryHDU
+
     type HDUListType = HDUList
     type PrimaryHDUType = PrimaryHDU
     type ImageHDUType = ImageHDU

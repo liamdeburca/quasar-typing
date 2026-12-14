@@ -310,11 +310,10 @@ class TestCacheTypeInModels:
 
     def test_model_with_optional_cache(self):
         """Model with optional cache field."""
-        from typing import Optional
         
         class Config(BaseModel):
             model_config = ConfigDict(arbitrary_types_allowed=True)
-            cache: Optional[CacheType] = None
+            cache: CacheType | None = None
 
         # With cache
         cache = cachetools.Cache(maxsize=10)

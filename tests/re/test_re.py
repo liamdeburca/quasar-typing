@@ -1,6 +1,7 @@
-import pytest
 import re
-from pydantic import BaseModel, ValidationError, TypeAdapter
+
+import pytest
+from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from quasar_typing.re import StrPattern
 

@@ -1,21 +1,18 @@
-import pytest
 from typing import Literal
-from pydantic import BaseModel, ValidationError
-from pydantic import TypeAdapter
+
+import pytest
+from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from quasar_typing.string_selections import (
-    StringSelection,
-    DataTypes,
-    ModelTypes,
     BackgroundFlux,
-    PowerLawModelParams,
-    IronModelParams,
     BalmerModelParams,
-    HostGalaxyModelParams,
+    DataTypes,
     GaussianModelParams,
-    VaryLines,
-    OutLines,
-    OutMeasures,
+    HostGalaxyModelParams,
+    IronModelParams,
+    ModelTypes,
+    PowerLawModelParams,
+    StringSelection,
 )
 
 

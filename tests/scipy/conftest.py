@@ -2,8 +2,8 @@
 
 import numpy as np
 import pytest
-from scipy.optimize import least_squares, OptimizeResult
-from scipy.sparse import csr_matrix, csr_array, coo_array
+from scipy.optimize import least_squares
+from scipy.sparse import coo_array, csr_array, csr_matrix
 from scipy.stats import norm, rv_histogram
 
 

@@ -9,7 +9,7 @@ check_module("astropy", "quasar_typing.astropy.cosmology")
 
 _import_structure: dict[str, list[str]] = {
     "cosmology_name": ["CosmologyName", "StrictCosmologyName"],
-    "cosmology_type": ["CosmologyType"]
+    "cosmology_type": ["CosmologyType"],
 }
 
 if TYPE_CHECKING:

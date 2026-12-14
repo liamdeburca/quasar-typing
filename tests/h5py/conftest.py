@@ -1,7 +1,8 @@
 """Pytest configuration for h5py tests."""
-import pytest
 import tempfile
+
 import h5py
+import pytest
 
 
 @pytest.fixture

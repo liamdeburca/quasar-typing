@@ -1,6 +1,5 @@
 """Tests for cosmology name types: StrictCosmologyName and CosmologyName."""
 
-from typing import Optional
 
 import pytest
 from pydantic import BaseModel, ValidationError
@@ -372,9 +371,9 @@ class TestCosmologyName:
                 Config(name=ws_string)
 
     def test_optional_cosmology_name(self):
-        """Validate Optional[CosmologyName] works correctly."""
+        """Validate 'CosmologyName | None' works correctly."""
         class ConfigWithOptional(BaseModel):
-            cosmology: Optional[CosmologyName] = None
+            cosmology: CosmologyName | None = None
 
         # With value
         config = ConfigWithOptional(cosmology="wmap9")

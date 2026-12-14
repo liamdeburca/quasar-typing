@@ -2,12 +2,7 @@ import astropy.units as u
 import pytest
 from astropy.coordinates import SkyCoord
 from astropy.io.fits import BinTableHDU, HDUList, ImageHDU, PrimaryHDU
-from astropy.modeling import (
-    CompoundModel,
-    Fittable1DModel,
-    Model,
-    Parameter,
-)
+from astropy.modeling import CompoundModel, Fittable1DModel, Model, Parameter
 from astropy.modeling.models import Gaussian1D, Lorentz1D, Polynomial1D
 from astropy.table import QTable, Table
 from pydantic import TypeAdapter, ValidationError

@@ -20,7 +20,9 @@ def _error(message: str) -> "PydanticCustomError":
         An error of type ``"validation_error"``.
     """
     from pydantic_core import PydanticCustomError
+
     return PydanticCustomError("validation_error", message)
+
 
 def _coersion_error(value: Any, t: type, exc: Exception):
     return _error(

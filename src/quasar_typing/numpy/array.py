@@ -15,9 +15,10 @@ if TYPE_CHECKING:
         _subdtype_of: ClassVar[str | type | None]
         _shape: ClassVar[type]
         _dtype: ClassVar[str | type | None]
+
 else:
     from quasar_typing.utils import CannotInstantiate
-    
+
     class Array(CannotInstantiate):
         _subdtype_of: ClassVar[str | type | None] = None
         _shape: ClassVar[type] = tuple
@@ -43,7 +44,7 @@ else:
                     raise PydanticCustomError(
                         "validation_error",
                         "Value appears to be an Astropy quantity: has `unit` "
-                        "attribute."
+                        "attribute.",
                     )
 
                 try:
@@ -51,7 +52,7 @@ else:
                 except ValueError:
                     raise PydanticCustomError(
                         "validation_error",
-                        "Failed to coerce value to numpy array"
+                        "Failed to coerce value to numpy array",
                     )
 
                 if isinstance(cls._dtype, str):
@@ -60,17 +61,19 @@ else:
                 # Check if dtype coercion is safe and do it. numpy accepts a
                 # dtype string directly, so no resolution is needed here.
                 if cls._dtype is not None:
-                    if value.dtype != cls._dtype \
-                        and not can_cast(value.dtype, cls._dtype):
+                    if value.dtype != cls._dtype and not can_cast(
+                        value.dtype, cls._dtype
+                    ):
                         raise PydanticCustomError(
                             "validation_error",
                             f"Cannot safely coerce array (dtype={value.dtype}) "
-                            f"to {cls._dtype}"
+                            f"to {cls._dtype}",
                         )
                     value = value.astype(cls._dtype, copy=False)
 
                 if isinstance(cls._subdtype_of, str):
                     import numpy
+
                     try:
                         cls._subdtype_of = getattr(numpy, cls._subdtype_of)
                     except AttributeError:
@@ -79,33 +82,39 @@ else:
                 # Check subdtype compatibility (after coercion if applicable).
                 # Abstract scalar types are not valid dtype strings, so this
                 # one must be resolved to the real numpy attribute.
-                if cls._subdtype_of is not None \
-                    and not issubdtype(value.dtype, cls._subdtype_of):
+                if cls._subdtype_of is not None and not issubdtype(
+                    value.dtype, cls._subdtype_of
+                ):
                     raise PydanticCustomError(
                         "validation_error",
                         f"Array (dtype={value.dtype}) must be of subdtype "
-                        f"{cls._subdtype_of}"
+                        f"{cls._subdtype_of}",
                     )
 
                 if cls._shape is not None:
                     TypeAdapter(cls._shape).validate_python(value.shape)
 
                 return value
+
             return no_info_plain_validator_function(
                 lambda v: _validate(v, source_type),
             )
+
 
 class FloatingArray(Array):
     _subdtype_of: ClassVar[Literal["floating"] | type] = "floating"
     _shape: ClassVar[type[tuple[int, ...]]] = tuple[int, ...]
 
+
 class IntegerArray(Array):
     _subdtype_of: ClassVar[Literal["integer"] | type] = "integer"
     _shape: ClassVar[type[tuple[int, ...]]] = tuple[int, ...]
 
+
 class BooleanArray(Array):
     _subdtype_of: ClassVar[Literal["bool_"] | type] = "bool_"
     _shape: ClassVar[type[tuple[int, ...]]] = tuple[int, ...]
+
 
 class StrArray(Array):
     _subdtype_of: ClassVar[Literal["str_"] | type] = "str_"

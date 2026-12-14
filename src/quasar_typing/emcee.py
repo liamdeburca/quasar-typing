@@ -1,16 +1,8 @@
-__all__ = [
-    "BackendType",
-    "EnsembleSamplerType",
-    "HDFBackendType",
-    "MoveType"
-]
+__all__ = ["BackendType", "EnsembleSamplerType", "HDFBackendType", "MoveType"]
 
 from typing import TYPE_CHECKING, Annotated, Any
 
-from quasar_typing.utils import (
-    check_module,
-    isinstance_validator_lazy,
-)
+from quasar_typing.utils import check_module, isinstance_validator_lazy
 
 check_module("emcee", "quasar_typing.emcee")
 
@@ -18,6 +10,7 @@ if TYPE_CHECKING:
     from emcee.backends.backend import Backend
     from emcee.ensemble import EnsembleSampler
     from emcee.moves.move import Move
+
     type HDFBackendType = Any
     type BackendType = Backend
     type EnsembleSamplerType = EnsembleSampler
@@ -38,6 +31,6 @@ else:
 
 
 type HDFBackendType = Annotated[
-    BackendType, 
+    BackendType,
     isinstance_validator_lazy("emcee.backends.hdf", "HDFBackend"),
 ]

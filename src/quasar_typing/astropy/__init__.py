@@ -11,23 +11,18 @@ _import_structure: dict[str, list[str]] = {
     "coordinates": [
         "SkyCoordType",
     ],
-    "cosmology.cosmology_name": [
-        "CosmologyName",
-        "StrictCosmologyName"
-    ],
-    "cosmology.cosmology_type": [
-        "CosmologyType"
-    ],
+    "cosmology.cosmology_name": ["CosmologyName", "StrictCosmologyName"],
+    "cosmology.cosmology_type": ["CosmologyType"],
     "fits": [
         "BinTableHDUType",
         "HDUListType",
         "ImageHDUType",
-        "PrimaryHDUType"
+        "PrimaryHDUType",
     ],
     "modeling": [
-        "CompoundModelType", 
-        "Fittable1DModelType", 
-        "ModelType", 
+        "CompoundModelType",
+        "Fittable1DModelType",
+        "ModelType",
         "ParameterType",
     ],
     "table": [
@@ -36,9 +31,7 @@ _import_structure: dict[str, list[str]] = {
         "RowType",
         "TableType",
     ],
-    "units": [
-        "CompositeUnitType", "QuantityType", "UnitType"
-    ]
+    "units": ["CompositeUnitType", "QuantityType", "UnitType"],
 }
 
 if TYPE_CHECKING:

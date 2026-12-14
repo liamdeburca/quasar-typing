@@ -18,6 +18,7 @@ if TYPE_CHECKING:
     type ColumnType = Column
 else:
     from quasar_typing.utils import isinstance_validator_lazy
+
     type TableType = Annotated[
         Any,
         isinstance_validator_lazy("astropy.table.table", "Table"),

@@ -260,7 +260,7 @@ class TestCosmologyIntegration:
             model_config = ConfigDict(arbitrary_types_allowed=True)
             name: CosmologyName
             instance: CosmologyType
-            description: Optional[str] = None
+            description: str | None = None
 
         # Create config with mixed-case name
         config = CosmologyDataConfig(
@@ -333,8 +333,8 @@ class TestCosmologyIntegration:
         """Validate optional cosmology fields in a model."""
         class FullCosmologyConfig(BaseModel):
             model_config = ConfigDict(arbitrary_types_allowed=True)
-            strict_name: Optional[StrictCosmologyName] = None
-            flexible_name: Optional[CosmologyName] = None
+            strict_name: StrictCosmologyName | None = None
+            flexible_name: CosmologyName | None = None
             instance: Optional[CosmologyType] = None
 
         # All None

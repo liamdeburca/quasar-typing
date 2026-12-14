@@ -6,16 +6,17 @@ Tests cover:
 - GroupType: Pydantic validation for h5py.Group
 - FileType: Pydantic validation for h5py.File
 """
-import pytest
 import tempfile
+
 import h5py
-from pydantic import BaseModel, ValidationError, ConfigDict
+import pytest
+from pydantic import BaseModel, ConfigDict, ValidationError
 
 from quasar_typing.h5py import (
     AttributeManagerType,
     DatasetType,
-    GroupType,
     FileType,
+    GroupType,
 )
 
 
@@ -166,7 +167,7 @@ class TestDatasetType:
             dataset2: DatasetType
 
         import tempfile
-        
+
         # Create a file with multiple datasets
         with tempfile.NamedTemporaryFile(suffix='.h5', delete=False) as tmp:
             tmp_path = tmp.name
@@ -390,12 +391,11 @@ class TestH5PyTypesEdgeCases:
 
     def test_optional_h5py_fields(self, h5_file_object):
         """Optional h5py fields work correctly."""
-        from typing import Optional
         
         class Model(BaseModel):
             model_config = ConfigDict(arbitrary_types_allowed=True)
-            file: Optional[FileType] = None
-            dataset: Optional[DatasetType] = None
+            file: FileType | None = None
+            dataset: DatasetType | None = None
 
         # With values
         model1 = Model(file=h5_file_object, dataset=h5_file_object['dataset1'])

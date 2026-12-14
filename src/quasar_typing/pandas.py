@@ -12,6 +12,7 @@ check_module("pandas", "quasar_typing.pandas")
 
 if TYPE_CHECKING:
     from pandas import DataFrame
+
     type StrictDataFrameType = DataFrame
     type DataFrameType = DataFrame
 else:
@@ -19,11 +20,11 @@ else:
         isinstance_validator_lazy,
         simple_coersion_validator_lazy,
     )
+
     type StrictDataFrameType = Annotated[
-        Any,
-        isinstance_validator_lazy("pandas", "DataFrame")
+        Any, isinstance_validator_lazy("pandas", "DataFrame")
     ]
     type DataFrameType = Annotated[
-        StrictDataFrameType, 
+        StrictDataFrameType,
         simple_coersion_validator_lazy("pandas", "DataFrame"),
     ]

@@ -69,29 +69,17 @@ if TYPE_CHECKING:
         PolyCollectionType,
     )
     from .colorbar import ColorbarType  # noqa: F401
-    from .colors import (  # noqa: F401
-        ColormapType,
-        NormalizeType,
-    )
+    from .colors import ColormapType, NormalizeType  # noqa: F401
     from .container import (  # noqa: F401
         BarContainerType,
         ErrorbarContainerType,
     )
-    from .figure import (  # noqa: F401
-        FigureType,
-        SubFigureType,
-    )
+    from .figure import FigureType, SubFigureType  # noqa: F401
     from .legend import LegendType  # noqa: F401
     from .lines import Line2DType  # noqa: F401
-    from .patches import (  # noqa: F401
-        PatchType,
-        RectangleType,
-    )
+    from .patches import PatchType, RectangleType  # noqa: F401
     from .rc import RcParamsType  # noqa: F401
-    from .text import (  # noqa: F401
-        AnnotationType,
-        TextType,
-    )
+    from .text import AnnotationType, TextType  # noqa: F401
 else:
     sys.modules[__name__] = LazyImporter(
         __name__,

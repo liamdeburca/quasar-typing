@@ -17,6 +17,7 @@ if TYPE_CHECKING:
         sparray,
         spmatrix,
     )
+
     type SparseArray = sparray
     type SparseMatrix = spmatrix
     type CSRArray = csr_array
@@ -25,6 +26,7 @@ if TYPE_CHECKING:
     type DIAMatrix = dia_matrix
 else:
     from quasar_typing.utils import isinstance_validator_lazy
+
     type SparseArray = Annotated[
         Any,
         isinstance_validator_lazy("scipy.sparse", "sparray"),
@@ -40,7 +42,7 @@ else:
     type DIAArray = Annotated[
         SparseArray,
         isinstance_validator_lazy("scipy.sparse", "dia_array"),
-    ]        
+    ]
     type CSRMatrix = Annotated[
         SparseMatrix,
         isinstance_validator_lazy("scipy.sparse", "csr_matrix"),

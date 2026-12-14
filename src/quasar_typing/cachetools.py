@@ -2,15 +2,13 @@ __all__ = ["CacheType", "LRUCacheType"]
 
 from typing import TYPE_CHECKING, Annotated, Any
 
-from quasar_typing.utils import (
-    check_module,
-    isinstance_validator_lazy,
-)
+from quasar_typing.utils import check_module, isinstance_validator_lazy
 
 check_module("cachetools", "quasar_typing.cachetools")
 
 if TYPE_CHECKING:
     from cachetools import Cache, LRUCache
+
     type CacheType = Cache
     type LRUCacheType = LRUCache
 else:

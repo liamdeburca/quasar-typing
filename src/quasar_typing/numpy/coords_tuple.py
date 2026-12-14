@@ -3,16 +3,12 @@ from typing import Annotated
 from quasar_typing.astropy import QuantityType
 
 from . import validators
-from .array_types import (
-    FittableFloatVector,
-    FloatVector,
-    SortedFloatVector,
-)
+from .array_types import FittableFloatVector, FloatVector, SortedFloatVector
 
 type CoordsTuple = Annotated[
     tuple[
-        FloatVector | QuantityType, 
-        FloatVector | QuantityType, 
+        FloatVector | QuantityType,
+        FloatVector | QuantityType,
         FloatVector | QuantityType,
     ],
     validators.all_same_shape,

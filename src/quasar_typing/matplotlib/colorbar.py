@@ -6,12 +6,12 @@ from typing import TYPE_CHECKING, Annotated, Any
 
 if TYPE_CHECKING:
     from matplotlib.colorbar import Colorbar
+
     type ColorbarType = Colorbar
 else:
     from quasar_typing.utils import isinstance_validator_lazy
+
     type ColorbarType = Annotated[
         Any,
-        isinstance_validator_lazy(
-            "matplotlib.colorbar", "Colorbar"
-        ),
+        isinstance_validator_lazy("matplotlib.colorbar", "Colorbar"),
     ]

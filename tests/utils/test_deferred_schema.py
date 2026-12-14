@@ -26,10 +26,7 @@ from pydantic import (
 )
 from pydantic.dataclasses import dataclass
 
-from quasar_typing.utils import (
-    schema_validator,
-    schema_validator_lazy,
-)
+from quasar_typing.utils import schema_validator, schema_validator_lazy
 from tests.utils.deferred_targets import Item, Other, Rec
 
 TARGETS = "tests.utils.deferred_targets"

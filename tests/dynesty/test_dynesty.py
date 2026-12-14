@@ -8,10 +8,7 @@ try:
 except ImportError:
     pytest.skip("dynesty not installed", allow_module_level=True)
 
-from quasar_typing.dynesty import (
-    DynamicNestedSamplerType,
-    SamplerType,
-)
+from quasar_typing.dynesty import DynamicNestedSamplerType, SamplerType
 
 
 class TestSamplerTypeValid:

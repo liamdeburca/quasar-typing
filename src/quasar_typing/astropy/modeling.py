@@ -1,7 +1,7 @@
 __all__ = [
-    "CompoundModelType", 
-    "Fittable1DModelType", 
-    "ModelType", 
+    "CompoundModelType",
+    "Fittable1DModelType",
+    "ModelType",
     "ParameterType",
 ]
 
@@ -14,6 +14,7 @@ if TYPE_CHECKING:
         Model,
         Parameter,
     )
+
     type ModelType = Model
     type Fittable1DModelType = Fittable1DModel
     type ParameterType = Parameter
@@ -28,12 +29,14 @@ if TYPE_CHECKING:
 
         def __iter__(self) -> T:
             return cast(T, super().__iter__())
+
 else:
     from quasar_typing.utils import (
         CannotInstantiate,
         isinstance_func_lazy,
         isinstance_validator_lazy,
     )
+
     type ModelType = Annotated[
         Any,
         isinstance_validator_lazy("astropy.modeling.core", "Model"),
@@ -52,7 +55,7 @@ else:
     # Built once so the resolved-type cache inside the lazy checker is
     # shared across every validate() call.
     _is_compound_model = isinstance_func_lazy(
-        "astropy.modeling.core", 
+        "astropy.modeling.core",
         "CompoundModel",
     )
 
@@ -61,8 +64,8 @@ else:
 
         @classmethod
         def validate(
-            cls, 
-            value: Any, 
+            cls,
+            value: Any,
             source_type: Any = None,
         ) -> Any:
             """Validate a CompoundModel, optionally checking submodel types.
@@ -106,6 +109,7 @@ else:
             from pydantic_core.core_schema import (
                 no_info_plain_validator_function,
             )
+
             return no_info_plain_validator_function(
                 lambda v: cls.validate(v, source_type=source_type)
             )

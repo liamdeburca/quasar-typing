@@ -1,9 +1,9 @@
-import pytest
 import logging
-from io import StringIO
-from pydantic import BaseModel, ValidationError, TypeAdapter, ConfigDict
 
-from quasar_typing.logging import LoggerType, FileHandlerType
+import pytest
+from pydantic import BaseModel, ConfigDict, ValidationError
+
+from quasar_typing.logging import FileHandlerType, LoggerType
 
 
 class TestLoggerTypeWithArbitraryTypes:

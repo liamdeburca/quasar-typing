@@ -12,15 +12,14 @@ from quasar_typing.utils import (
 
 if TYPE_CHECKING:
     from numpy.random import RandomState
+
     type StrictRandomStateType = RandomState
     type RandomStateType = RandomState
 else:
     type StrictRandomStateType = Annotated[
-        Any,
-        isinstance_validator_lazy("numpy.random", "RandomState")
+        Any, isinstance_validator_lazy("numpy.random", "RandomState")
     ]
     type RandomStateType = Annotated[
-        Any, 
+        Any,
         simple_coersion_validator_lazy("numpy.random", "RandomState"),
     ]
-

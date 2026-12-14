@@ -1,21 +1,21 @@
-import pytest
 from typing import Literal
 
+import pytest
+
 from quasar_typing.string_selections import (
-    StringSelection,
-    DataTypes,
-    ModelTypes,
     BackgroundFlux,
-    PowerLawModelParams,
-    IronModelParams,
     BalmerModelParams,
-    HostGalaxyModelParams,
+    DataTypes,
     GaussianModelParams,
-    VaryLines,
+    HostGalaxyModelParams,
+    IronModelParams,
+    ModelTypes,
     OutLines,
     OutMeasures,
+    PowerLawModelParams,
+    StringSelection,
+    VaryLines,
 )
-
 
 # ===== Fixtures for concrete StringSelection subclasses =====
 

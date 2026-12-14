@@ -20,23 +20,18 @@ _import_structure: dict[str, list[str]] = {
         "FloatVector",
         "FloatMatrix",
         "FloatCube",
-        
         "IntArray",
         "IntVector",
         "IntMatrix",
         "IntCube",
-
         "BoolArray",
         "BoolVector",
         "BoolMatrix",
         "BoolCube",
-
-
         "FittableFloatArray",
         "FittableFloatVector",
         "FittableFloatMatrix",
         "FittableFloatCube",
-
         "SortedFloatVector",
         "SortedIntVector",
     ],
@@ -48,7 +43,7 @@ _import_structure: dict[str, list[str]] = {
     "random": [
         "RandomStateType",
         "StrictRandomStateType",
-    ]
+    ],
 }
 
 if TYPE_CHECKING:
@@ -83,10 +78,7 @@ if TYPE_CHECKING:
         FittableCoordsTuple,
         SpectrumCoordsTuple,
     )
-    from .random import (  # noqa: F401
-        RandomStateType,
-        StrictRandomStateType,
-    )
+    from .random import RandomStateType, StrictRandomStateType  # noqa: F401
 else:
     sys.modules[__name__] = LazyImporter(
         __name__,

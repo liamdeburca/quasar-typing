@@ -124,9 +124,12 @@ def _before_schema(func: Callable[[Any], Any]) -> "_SchemaMarker":
     _SchemaMarker
         Marker equivalent to ``BeforeValidator(func)``.
     """
+
     def get_schema(source: Any, handler: Any) -> Any:
         from pydantic_core.core_schema import no_info_before_validator_function
+
         return no_info_before_validator_function(func, handler(source))
+
     return _SchemaMarker(get_schema)
 
 
@@ -151,9 +154,12 @@ def _after_schema(func: Callable[[Any], Any]) -> "_SchemaMarker":
     _SchemaMarker
         Marker equivalent to ``AfterValidator(func)``.
     """
+
     def get_schema(source: Any, handler: Any) -> Any:
         from pydantic_core.core_schema import no_info_after_validator_function
+
         return no_info_after_validator_function(func, handler(source))
+
     return _SchemaMarker(get_schema)
 
 

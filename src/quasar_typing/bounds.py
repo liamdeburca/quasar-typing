@@ -16,6 +16,7 @@ else:
         v: tuple[float | None, float | None],
     ) -> tuple[float | None, float | None]:
         from pydantic_core import PydanticCustomError
+
         if None in v:
             return v
 
@@ -26,12 +27,12 @@ else:
             )
         return v
 
-
     @after_validator_decorator
     def is_not_only_none(
         v: tuple[float | None, float | None],
     ) -> tuple[float | None, float | None]:
         from pydantic_core import PydanticCustomError
+
         if all(x is None for x in v):
             raise PydanticCustomError(
                 "validation_error",

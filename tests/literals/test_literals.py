@@ -1,16 +1,16 @@
 import pytest
-from pydantic import BaseModel, ValidationError, TypeAdapter
+from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from quasar_typing.literals import (
-    Method,
-    FWHMStrategy,
-    Scale,
-    Variant,
     BootstrapType,
     FluxComponent,
     FluxContributions,
-    Suffix,
+    FWHMStrategy,
     MCMCSamplingMethod,
+    Method,
+    Scale,
+    Suffix,
+    Variant,
 )
 
 
@@ -452,10 +452,9 @@ class TestLiteralsInModels:
 
     def test_optional_literal(self):
         """Optional literal field in model."""
-        from typing import Optional
         
         class Config(BaseModel):
-            method: Optional[Method] = None
+            method: Method | None = None
 
         config1 = Config()
         assert config1.method is None

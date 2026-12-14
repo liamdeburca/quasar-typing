@@ -1,7 +1,8 @@
-import pytest
 import multiprocessing
 from multiprocessing import Pool
-from pydantic import BaseModel, ValidationError, ConfigDict, TypeAdapter
+
+import pytest
+from pydantic import BaseModel, ConfigDict, TypeAdapter, ValidationError
 
 from quasar_typing.multiprocessing import PoolType
 
@@ -111,13 +112,12 @@ class TestPoolType:
     def test_pool_type_multiple_instances(self):
         """Multiple PoolType instances are independently valid."""
         adapter = TypeAdapter(PoolType)
-        with Pool(processes=2) as pool1:
-            with Pool(processes=4) as pool2:
-                result1 = adapter.validate_python(pool1)
-                result2 = adapter.validate_python(pool2)
-                assert result1 is pool1
-                assert result2 is pool2
-                assert result1 is not result2
+        with Pool(processes=2) as pool1, Pool(processes=4) as pool2:
+            result1 = adapter.validate_python(pool1)
+            result2 = adapter.validate_python(pool2)
+            assert result1 is pool1
+            assert result2 is pool2
+            assert result1 is not result2
 
     def test_pool_type_passthrough(self):
         """Validated pool is the same instance (passthrough)."""
@@ -129,12 +129,12 @@ class TestPoolType:
     def test_pool_type_different_maxsizes(self):
         """PoolType accepts pools with different process counts."""
         adapter = TypeAdapter(PoolType)
-        with Pool(processes=1) as pool1:
-            with Pool(processes=2) as pool2:
-                with Pool(processes=8) as pool8:
-                    assert adapter.validate_python(pool1) is pool1
-                    assert adapter.validate_python(pool2) is pool2
-                    assert adapter.validate_python(pool8) is pool8
+        with Pool(processes=1) as pool1, \
+            Pool(processes=2) as pool2, \
+            Pool(processes=8) as pool8:
+                assert adapter.validate_python(pool1) is pool1
+                assert adapter.validate_python(pool2) is pool2
+                assert adapter.validate_python(pool8) is pool8
 
     def test_pool_type_with_work(self):
         """PoolType accepts pool that has been used for work."""
@@ -169,23 +169,21 @@ class TestPoolTypeInModels:
             computation_pool: PoolType
             io_pool: PoolType
 
-        with Pool(processes=4) as pool1:
-            with Pool(processes=2) as pool2:
-                config = MultiPoolConfig(
-                    computation_pool=pool1,
-                    io_pool=pool2
-                )
-                assert config.computation_pool is pool1
-                assert config.io_pool is pool2
-                assert config.computation_pool is not config.io_pool
+        with Pool(processes=4) as pool1, Pool(processes=2) as pool2:
+            config = MultiPoolConfig(
+                computation_pool=pool1,
+                io_pool=pool2
+            )
+            assert config.computation_pool is pool1
+            assert config.io_pool is pool2
+            assert config.computation_pool is not config.io_pool
 
     def test_model_with_optional_pool(self):
         """Model with optional pool field."""
-        from typing import Optional
 
         class OptionalPoolConfig(BaseModel):
             model_config = ConfigDict(arbitrary_types_allowed=True)
-            pool: Optional[PoolType] = None
+            pool: PoolType | None = None
 
         # With pool
         with Pool(processes=2) as pool:
