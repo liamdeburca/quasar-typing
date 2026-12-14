@@ -472,7 +472,7 @@ class TestStringSelectionPydanticValidationErrors:
     def test_validation_with_invalid_type_fails(self):
         """Validation fails with completely invalid type."""
         adapter = TypeAdapter(DataTypes)
-        with pytest.raises(TypeError):
+        with pytest.raises(ValidationError):
             adapter.validate_python(123)
 
     def test_validation_with_nested_model(self):

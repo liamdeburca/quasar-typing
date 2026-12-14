@@ -53,13 +53,11 @@ else:
     def coerce_to_simple_string(value: str) -> str:
         return str(value).strip().lower()
 
-
     @after_validator_decorator
     def validate_non_empty_string(value: str) -> str:
         if not value:
             raise _error("Value must be a non-empty string")
         return value
-    
 
     type Method = Annotated[
         Literal["bootstrap"],
@@ -94,7 +92,7 @@ else:
         coerce_to_simple_string,
     ]
     type MapName = Annotated[
-        Literal["sfd", "csfd"], 
+        Literal["sfd", "csfd"],
         coerce_to_simple_string,
     ]
     type LawName = Annotated[
@@ -107,13 +105,11 @@ else:
     ]
 
     type ModelName = Annotated[
-        str, 
-        coerce_to_simple_string,
+        str,
         validate_non_empty_string,
     ]
     type ParameterName = Annotated[
         str,
-        coerce_to_simple_string,
         validate_non_empty_string,
     ]
     type TemplateName = Annotated[
